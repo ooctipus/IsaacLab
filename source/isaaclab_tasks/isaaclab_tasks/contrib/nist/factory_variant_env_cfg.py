@@ -140,6 +140,7 @@ class FactoryVariantEventCfg:
             "damping_ratio": ((0.5, 1.0), "uniform"),
             "restitution": ((0.0, 0.0), "uniform"),
             "mass_scale": ((0.25, 4.0), "log_uniform"),
+            "mass_scale_overrides": {f"nut_thread_m{size}": ((1.0, 4.0), "log_uniform") for size in (4, 8, 12, 16)},
             "com_offset": ((-0.002, 0.002), "uniform"),
             # The holes are part of the acrylic plate.
             "acrylic_variants": tuple(n for n in ASSEMBLY_VARIANT_NAMES if n.startswith(("rod_insert", "peg_insert"))),

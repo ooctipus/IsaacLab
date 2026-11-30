@@ -499,13 +499,15 @@ def _write_variant_contact(contact: _VariantContact, env_id: int, shape: int, fr
 def _apply_variant_properties(
     env_ids: wp.array(dtype=Any),
     fixed_variant_ids: wp.array(dtype=wp.int32),
+    held_variant_ids: wp.array(dtype=wp.int32),
     update_fixed: bool,
     fixed: _VariantContact,
     held: _VariantContact,
     acrylic: wp.array(dtype=wp.bool),
     acrylic_friction: wp.array2d(dtype=wp.float32),
     held_bodies: wp.array(dtype=wp.int32),
-    inertial_samples: wp.array(dtype=wp.vec4f),
+    mass_samples: wp.array2d(dtype=wp.float32),
+    com_samples: wp.array(dtype=wp.vec3f),
     mass: wp.array(dtype=wp.float32),
     inv_mass: wp.array(dtype=wp.float32),
     inertia: wp.array(dtype=wp.mat33f),
@@ -523,14 +525,13 @@ def _apply_variant_properties(
         _write_variant_contact(held, env_id, shape, held.samples[env_id, shape][0])
     if shape == 0:
         body = held_bodies[env_id]
-        sample = inertial_samples[env_id]
-        scale = sample[0]
+        scale = mass_samples[env_id, held_variant_ids[env_id]]
         inverse_scale = 1.0 / scale
         mass[body] *= scale
         inv_mass[body] *= inverse_scale
         inertia[body] = inertia[body] * scale
         inv_inertia[body] = inv_inertia[body] * inverse_scale
-        com[body] += wp.vec3f(sample[1], sample[2], sample[3])
+        com[body] += com_samples[env_id]
 
 
 _PropertyDistribution = tuple[tuple[float, float], Literal["uniform", "log_uniform"]]
@@ -557,17 +558,25 @@ class randomize_variant_asset_properties(ManagerTermBase):
             [name in acrylic_variants for name in ASSEMBLY_VARIANT_NAMES], dtype=wp.bool, device=self.device
         )
         acrylic_samples = wp.from_torch(self._sample(params["acrylic_friction"], fixed.friction.shape))
-        mass_samples = self._sample(params["mass_scale"], (env.num_envs, 1))
-        com_samples = self._sample(params["com_offset"], (env.num_envs, 3))
-        inertial_samples = wp.from_torch(torch.cat((mass_samples, com_samples), dim=-1), dtype=wp.vec4f)
+        overrides = params["mass_scale_overrides"] or {}
+        mass_samples = torch.stack(
+            [
+                self._sample(overrides.get(name, params["mass_scale"]), (env.num_envs,))
+                for name in ASSEMBLY_VARIANT_NAMES
+            ],
+            dim=-1,
+        )
+        com_samples = wp.from_torch(self._sample(params["com_offset"], (env.num_envs, 3)), dtype=wp.vec3f)
         self._fixed_variant_ids = fixed_asset.mesh_variant_ids.warp
+        self._held_variant_ids = self._held_asset.mesh_variant_ids.warp
         self._kernel_inputs = (
             fixed,
             held,
             acrylic,
             acrylic_samples,
             self._held_asset._variant_body_indices,
-            inertial_samples,
+            wp.from_torch(mass_samples),
+            com_samples,
             model.body_mass,
             model.body_inv_mass,
             model.body_inertia,
@@ -617,6 +626,7 @@ class randomize_variant_asset_properties(ManagerTermBase):
         com_offset: _PropertyDistribution,
         acrylic_variants: tuple[str, ...],
         acrylic_friction: _PropertyDistribution,
+        mass_scale_overrides: dict[str, _PropertyDistribution] | None = None,
     ) -> None:
         if env_ids is None:
             env_ids = self._all_env_ids
@@ -632,7 +642,13 @@ class randomize_variant_asset_properties(ManagerTermBase):
         wp.launch(
             _apply_variant_properties,
             dim=(env_ids.numel(), self._held_shapes if held_only else self._max_shapes),
-            inputs=[wp.from_torch(env_ids), self._fixed_variant_ids, not held_only, *self._kernel_inputs],
+            inputs=[
+                wp.from_torch(env_ids),
+                self._fixed_variant_ids,
+                self._held_variant_ids,
+                not held_only,
+                *self._kernel_inputs,
+            ],
             device=self.device,
             stream=stream,
         )
