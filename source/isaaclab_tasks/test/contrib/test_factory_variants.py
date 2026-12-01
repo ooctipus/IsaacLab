@@ -1071,6 +1071,7 @@ def test_reset_table_tiles_the_label_asset_grid() -> None:
     num_cells = len(reset_choice.params["terms"]) * len(ASSEMBLY_VARIANTS)
     assert VARIANT_ACCUMULATOR_RESET.params["state_table_size"] >= num_cells
     assert VARIANT_ACCUMULATOR_RESET.params["state_table_size"] == 8192
+    assert VARIANT_ACCUMULATOR_RESET.params["excluded_variants"] == ("nut_thread_m4",)
     assert VARIANT_ACCUMULATOR_RESET.params["sampling"].eps == 1e-3
     conditions = VARIANT_ACCUMULATOR_RESET.params["acceptance_conditions"]
     assert conditions["object_collision_free"].num_points == 16384
@@ -1820,10 +1821,12 @@ def test_success_tolerance_ablation_preserves_orientation_and_asset_rules(monkey
 
 
 def test_collection_covers_cells_and_filters_invalid_states(monkeypatch) -> None:
-    """Coverage collection retains only valid finite states and covers every cell."""
+    """Collect valid finite states for every enabled cell without generating excluded assets."""
     torch.manual_seed(123)
     num_envs = 16
-    variants = SimpleNamespace(variant_names=("a", "b"), variant_ids=torch.zeros(num_envs, dtype=torch.int32))
+    variants = SimpleNamespace(
+        variant_names=("nut_thread_m4", "b", "c"), variant_ids=torch.zeros(num_envs, dtype=torch.int32)
+    )
     variants.prepare = lambda ids: variants.variant_ids.copy_(ids)
     choice = PreparedTermChoice.__new__(PreparedTermChoice)
     choice.term_partitions = {"pick": None, "grasp": None}
@@ -1835,8 +1838,10 @@ def test_collection_covers_cells_and_filters_invalid_states(monkeypatch) -> None
     def reset(env, ids):
         nonlocal step
         step += 1
+        assert (variants.variant_ids != 0).all()
         choice.term_samples.copy_(choice._next_samples)
         states[:, 0] = step * 100 + torch.arange(num_envs)
+        states[:, 1] = variants.variant_ids
         states[1, 0] = float("nan")
 
     reset.terms = {"reset_strategies": SimpleNamespace(func=choice)}
@@ -1849,6 +1854,7 @@ def test_collection_covers_cells_and_filters_invalid_states(monkeypatch) -> None
             "acceptance_conditions": {},
             "reset_assets": ["held"],
             "state_table_size": 39,
+            "excluded_variants": VARIANT_ACCUMULATOR_RESET.params["excluded_variants"],
             "sampling": SamplerCfg(),
             "success_monitor_cfg": SuccessMonitorCfg(),
         }
@@ -1862,11 +1868,13 @@ def test_collection_covers_cells_and_filters_invalid_states(monkeypatch) -> None
     monkeypatch.setattr(reset_state, "get_reset_state", lambda env, ids, *args, **kwargs: states[ids].clone())
     accumulator = variant_reset_accumulator(cfg, env)
     accumulator._precollect(env, reset_term)
-    counts = torch.bincount(accumulator.state_cell_indices, minlength=4)
-    assert counts.sum() == 39 and counts.min() > 0
+    counts = torch.bincount(accumulator.state_cell_indices, minlength=6).view(2, 3)
+    assert counts.sum() == 39 and counts[:, 1:].min() > 0
+    assert (counts[:, 0] == 0).all()
+    assert set(accumulator.state_data[:, 1].tolist()) == {1, 2}
     assert accumulator.state_data.isfinite().all()
     assert (accumulator.state_data[:, 0].remainder(100) > 1).all()
-    assert counts.max() - counts.min() > 1
+    assert counts[:, 1:].max() - counts[:, 1:].min() > 1
     assert not accumulator.precollecting_phase
     assert "reset_term" not in cfg.params
 

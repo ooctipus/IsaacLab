@@ -92,6 +92,7 @@ class variant_reset_accumulator(ManagerTermBase):
         variant_context: str = "assembly_variants",
         report: bool = False,
         monitor_exclude_terms: list[str] | tuple[str, ...] = (),
+        excluded_variants: tuple[str, ...] = (),
     ):
         if env_ids is None or isinstance(env_ids, slice):
             env_ids = torch.arange(env.num_envs, device=env.device)[env_ids if env_ids is not None else slice(None)]
@@ -176,7 +177,16 @@ class variant_reset_accumulator(ManagerTermBase):
         self._variant_ids = variants.variant_ids
         self._num_variants = len(self.variant_names)
         self._num_cells = len(self.state_tag_names) * self._num_variants
-        if self._state_target_size < self._num_cells:
+        excluded = set(self.cfg.params.get("excluded_variants", ()))
+        if excluded - set(self.variant_names):
+            raise ValueError(f"Unknown excluded assembly variants: {sorted(excluded - set(self.variant_names))}")
+        active_cells = torch.tensor(
+            [name not in excluded for name in self.variant_names], dtype=torch.bool, device=env.device
+        ).repeat(len(self.state_tag_names))
+        num_active_cells = int(active_cells.sum())
+        if not num_active_cells:
+            raise ValueError("Reset-state collection needs at least one active assembly variant.")
+        if self._state_target_size < num_active_cells:
             raise ValueError("state_table_size must cover every reset-label and assembly-variant cell.")
         self.cell_success_rate = torch.full(
             (len(self.state_tag_names), self._num_variants), torch.nan, device=env.device
@@ -191,12 +201,13 @@ class variant_reset_accumulator(ManagerTermBase):
         pbar = tqdm(total=capacity, desc="reset_accumulator")
         while state_size < capacity:
             counts = torch.bincount(self.state_cell_indices[:state_size], minlength=self._num_cells)
-            missing_cells = (counts == 0).nonzero().flatten()
+            missing_cells = ((counts == 0) & active_cells).nonzero().flatten()
             if missing_cells.numel():
                 shuffled = missing_cells[torch.randperm(len(missing_cells), device=env.device)]
                 planned_cells = shuffled[all_env_ids % len(shuffled)]
             else:
                 cell_weights = counts.float().add_(1.0).reciprocal_()
+                cell_weights.masked_fill_(~active_cells, 0.0)
                 planned_cells = torch.multinomial(cell_weights, env.num_envs, replacement=True)
             tag_choice.prepare(torch.div(planned_cells, self._num_variants, rounding_mode="floor"))
             variants.prepare(planned_cells % self._num_variants)
@@ -249,11 +260,11 @@ class variant_reset_accumulator(ManagerTermBase):
         self.state_data = self.state_data[order].contiguous()
         self.state_cell_indices = self.state_cell_indices[order].contiguous()
         counts = torch.bincount(self.state_cell_indices, minlength=self._num_cells)
-        if (counts == 0).any():
+        if (counts[active_cells] == 0).any():
             raise RuntimeError("Reset-state collection did not populate every reset-label and assembly-variant cell.")
         populated_counts = counts[counts > 0]
         print(
-            f"[reset_accumulator] joint cells: {int((counts > 0).sum())}/{self._num_cells}, "
+            f"[reset_accumulator] joint cells: {int((counts > 0).sum())}/{num_active_cells}, "
             f"states per populated cell: {int(populated_counts.min())}-{int(populated_counts.max())}"
         )
         del self.cfg.params["reset_term"]
