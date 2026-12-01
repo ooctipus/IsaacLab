@@ -417,7 +417,7 @@ fpgs = [
     "flaky",
     "rsl-rl-lib==5.5.1",
     # FeatherPGS's contact pool grows in virtual memory with it (a private repository).
-    "gpu-components @ git+https://github.com/ooctipus/gpu-components.git@17a877a2dc60df6fe89177f57223ee635d6fef4d",
+    "gpu-components @ git+https://github.com/ooctipus/gpu-components.git@cc4aa8b54150862886dbb42c0ed9e6b2edb3b90f",
     # ptxas and cuobjdump that read the PTX of the CUDA 13.4 Warp builds, for the offline-compile tests and SASS tools.
     "nvidia-cuda-nvcc~=13.4.0",
     "nvidia-cuda-cuobjdump~=13.4.0",
