@@ -1,7 +1,7 @@
 numpy>=2
 mujoco~=3.17.0
 mujoco-warp~=3.17.0
-newton[sim] @ git+https://github.com/ooctipus/newton.git@cdf69b9a572ff0b83a70a07de9cf72371394fe62
+newton[sim] @ git+https://github.com/ooctipus/newton.git@2c07008669a2c3f531ab56e28bb1d82e7625fa74
 newton-usd-schemas>=0.5.0
 usd-exchange==3.0.1
 usd-optimize~=1.3.1
