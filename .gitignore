@@ -99,3 +99,7 @@ benchmark_*.json
 
 # Superpowers (Claude Code plugin artifacts)
 docs/superpowers/
+
+# Exact robot used by the public NeIO replay.
+!source/isaaclab_tasks/isaaclab_tasks/contrib/nist/assets/
+!source/isaaclab_tasks/isaaclab_tasks/contrib/nist/assets/**

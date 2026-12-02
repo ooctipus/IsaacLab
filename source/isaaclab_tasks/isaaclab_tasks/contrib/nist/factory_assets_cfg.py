@@ -3,6 +3,8 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
+from pathlib import Path
+
 from isaaclab_newton.sim.spawners.materials import NewtonMaterialCfg
 
 import isaaclab.sim as sim_utils
@@ -198,7 +200,7 @@ FRANKA_PANDA_PHYSX_CFG = ArticulationCfg(
 FRANKA_PANDA_NEWTON_CFG = ArticulationCfg(
     prim_path="{ENV_REGEX_NS}/Robot",
     spawn=sim_utils.UsdFileCfg(
-        usd_path=f"{ISAACLAB_NUCLEUS_DIR}/Robots/FrankaEmika/franka_panda.usda",
+        usd_path=str(Path(__file__).parent / "assets/FrankaEmika/franka_panda_alphanist.usda"),
         activate_contact_sensors=True,
         # Newton/MuJoCo: leave gravity ON and compensate it per-body via mjc:gravcomp,
         # instead of PhysX's disable_gravity hack. gravcomp=1.0 = full compensation.
