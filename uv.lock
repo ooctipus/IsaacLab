@@ -1435,7 +1435,7 @@ wheels = [
 [[package]]
 name = "gpu-components"
 version = "0.1.0"
-source = { git = "https://github.com/ooctipus/gpu-components.git?rev=cc4aa8b54150862886dbb42c0ed9e6b2edb3b90f#cc4aa8b54150862886dbb42c0ed9e6b2edb3b90f" }
+source = { git = "https://github.com/ooctipus/gpu-components.git?rev=fc998b97310483ce31d60c8792b4e2509514bb9b#fc998b97310483ce31d60c8792b4e2509514bb9b" }
 dependencies = [
     { name = "numpy" },
     { name = "warp-lang" },
@@ -2225,7 +2225,7 @@ fpgs = [
     { name = "cbor2", specifier = ">=5.7.0" },
     { name = "coverage", extras = ["toml"], specifier = ">=7.8.0" },
     { name = "flaky" },
-    { name = "gpu-components", git = "https://github.com/ooctipus/gpu-components.git?rev=cc4aa8b54150862886dbb42c0ed9e6b2edb3b90f" },
+    { name = "gpu-components", git = "https://github.com/ooctipus/gpu-components.git?rev=fc998b97310483ce31d60c8792b4e2509514bb9b" },
     { name = "junitparser" },
     { name = "networkx", specifier = ">=2.6" },
     { name = "nvidia-cuda-cuobjdump", specifier = "~=13.4.0" },
