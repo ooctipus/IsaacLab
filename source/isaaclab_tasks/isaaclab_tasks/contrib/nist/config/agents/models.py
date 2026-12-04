@@ -97,8 +97,8 @@ class SimBaModelCfg:
     encoder_normalization: bool = False
     encoder_cfg: dict[str, EncoderCfg] | None = None
     distribution_cfg: RslRlMLPModelCfg.DistributionCfg | None = None
-    std_hidden_dims: list[int] | None = None
-    """Optional std MLP branching from the encoded observations, before the mean's SimBa layers."""
+    separate_std_head: bool = False
+    """Use independent mean and std SimBa heads with matching architecture after the shared encoder."""
 
 
 class MLPEncoder(nn.Module):
@@ -191,7 +191,7 @@ class SimBaModel(MLPModel):
         encoder_normalization: bool = False,
         distribution_cfg: dict | None = None,
         encoder_cfg: dict[str, dict[str, Any]] | None = None,
-        std_hidden_dims: list[int] | None = None,
+        separate_std_head: bool = False,
     ) -> None:
         nn.Module.__init__(self)
         self._encoder_cfg = {group: dict(group_cfg) for group, group_cfg in (encoder_cfg or {}).items()}
@@ -248,14 +248,16 @@ class SimBaModel(MLPModel):
         )
         if self.distribution is not None:
             self.distribution.init_mlp_weights(self.mlp)
-        if std_hidden_dims is not None:
+        if separate_std_head:
             if not isinstance(self.distribution, HeteroscedasticGaussianDistribution):
                 raise ValueError("A separate std head requires a heteroscedastic Gaussian distribution.")
             joint_output = self.mlp[-2]
             # Preserve the original mean and subsequent model initialization when adding this ablation.
             with torch.random.fork_rng(devices=[]):
                 mean_output = nn.Linear(hidden_dim, output_dim)
-                std = MLP(self._get_latent_dim(), output_dim, std_hidden_dims, activation)
+                std = SimBaNetwork(
+                    self._get_latent_dim(), output_dim, hidden_dim, num_blocks, expansion_factor, activation, norm
+                )
             with torch.no_grad():
                 mean_output.weight.copy_(joint_output.weight[:output_dim])
                 mean_output.bias.copy_(joint_output.bias[:output_dim])

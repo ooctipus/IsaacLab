@@ -760,7 +760,12 @@ def test_separate_std_head_initialization_gradients_and_export() -> None:
     reference = SimBaModel(**kwargs)
     rng_after_reference = torch.get_rng_state()
     torch.manual_seed(42)
-    model = SimBaModel(**kwargs, std_hidden_dims=[16, 16])
+    model = SimBaModel(**kwargs, separate_std_head=True)
+    assert [type(layer) for layer in model.mlp.mean] == [type(layer) for layer in model.mlp.std]
+    assert [p.shape for p in model.mlp.mean.parameters()] == [p.shape for p in model.mlp.std.parameters()]
+    assert {p.data_ptr() for p in model.mlp.mean.parameters()}.isdisjoint(
+        p.data_ptr() for p in model.mlp.std.parameters()
+    )
     assert torch.equal(torch.get_rng_state(), rng_after_reference)
     torch.testing.assert_close(model(observations), reference(observations))
     model(observations, stochastic_output=True)
@@ -778,7 +783,7 @@ def test_separate_std_head_initialization_gradients_and_export() -> None:
         assert not torch.equal(after[:, selected], before[:, selected])
         torch.testing.assert_close(after[:, other], before[:, other], rtol=0, atol=0)
 
-    restored = SimBaModel(**kwargs, std_hidden_dims=[16, 16])
+    restored = SimBaModel(**kwargs, separate_std_head=True)
     restored.load_state_dict(model.state_dict())
     torch.testing.assert_close(restored(observations), model(observations))
     restored(observations, stochastic_output=True)
@@ -788,7 +793,7 @@ def test_separate_std_head_initialization_gradients_and_export() -> None:
         torch.jit.script(model.as_jit())(observations["policy"], observations["perception"]), model(observations)
     )
     with pytest.raises(ValueError, match="requires a heteroscedastic"):
-        SimBaModel(**(kwargs | {"distribution_cfg": None}), std_hidden_dims=[16, 16])
+        SimBaModel(**(kwargs | {"distribution_cfg": None}), separate_std_head=True)
 
 
 def test_simba_model_accepts_custom_encoder() -> None:
