@@ -22,7 +22,7 @@ overrides = [
     { name = "mujoco", specifier = "~=3.17.0" },
     { name = "mujoco-usd-converter", specifier = "==0.7.0" },
     { name = "mujoco-warp", specifier = "~=3.17.0" },
-    { name = "newton", extras = ["sim"], git = "https://github.com/ooctipus/newton.git?rev=2460d174d3f26c06256dccbc630ca52d811a732d" },
+    { name = "newton", extras = ["sim"], git = "https://github.com/ooctipus/newton.git?rev=db0d1a3439c0d5d83d3c0accf37878d84cdb4afd" },
     { name = "newton-usd-schemas", specifier = ">=0.6.0" },
     { name = "numpy", specifier = ">=2" },
     { name = "packaging", specifier = ">=20,<27" },
@@ -2138,7 +2138,7 @@ requires-dist = [
     { name = "meshio", specifier = ">=5.3.5" },
     { name = "moviepy", marker = "extra == 'video'", specifier = ">=1.0.3,<2.0.0.dev0" },
     { name = "myst-parser", marker = "extra == 'dev'" },
-    { name = "newton", extras = ["sim"], git = "https://github.com/ooctipus/newton.git?rev=2460d174d3f26c06256dccbc630ca52d811a732d" },
+    { name = "newton", extras = ["sim"], git = "https://github.com/ooctipus/newton.git?rev=db0d1a3439c0d5d83d3c0accf37878d84cdb4afd" },
     { name = "newton-usd-schemas", specifier = ">=0.6.0" },
     { name = "numba", specifier = ">=0.63.1" },
     { name = "numpy", specifier = ">=2" },
@@ -3562,7 +3562,7 @@ wheels = [
 [[package]]
 name = "newton"
 version = "1.9.0.dev0"
-source = { git = "https://github.com/ooctipus/newton.git?rev=2460d174d3f26c06256dccbc630ca52d811a732d#2460d174d3f26c06256dccbc630ca52d811a732d" }
+source = { git = "https://github.com/ooctipus/newton.git?rev=db0d1a3439c0d5d83d3c0accf37878d84cdb4afd#db0d1a3439c0d5d83d3c0accf37878d84cdb4afd" }
 dependencies = [
     { name = "warp-lang" },
 ]
