@@ -740,6 +740,57 @@ def test_smooth_policy_std_initialization_and_recovery(std_type, init_std, bound
         SmoothHeteroscedasticGaussianDistribution(2, bounds[1], bounds, std_type)
 
 
+def test_separate_std_head_initialization_gradients_and_export() -> None:
+    """Splitting the heads preserves initialization and prevents cross-head updates on fixed features."""
+    observations = TensorDict({"policy": torch.randn(8, 7), "perception": torch.randn(8, 12)}, batch_size=[8])
+    kwargs = dict(
+        obs=observations,
+        obs_groups={"actor": ["policy", "perception"]},
+        obs_set="actor",
+        output_dim=2,
+        hidden_dim=16,
+        encoder_cfg={"perception": {"class_name": MLPEncoder, "hidden_dims": [16], "output_dim": 6}},
+        distribution_cfg={
+            "class_name": "isaaclab_tasks.contrib.nist.config.agents.models:SmoothHeteroscedasticGaussianDistribution",
+            "std_range": [0.001, 2.0],
+            "init_std": 1.0,
+        },
+    )
+    torch.manual_seed(42)
+    reference = SimBaModel(**kwargs)
+    rng_after_reference = torch.get_rng_state()
+    torch.manual_seed(42)
+    model = SimBaModel(**kwargs, std_hidden_dims=[16, 16])
+    assert torch.equal(torch.get_rng_state(), rng_after_reference)
+    torch.testing.assert_close(model(observations), reference(observations))
+    model(observations, stochastic_output=True)
+    torch.testing.assert_close(model.output_std, torch.ones(8, 2))
+
+    # The encoder remains shared; isolate the heads with the same fixed encoded input.
+    latent = model.get_latent(observations).detach()
+    optimizer = torch.optim.SGD(model.mlp.parameters(), lr=0.1)
+    for selected, other in ((1, 0), (0, 1)):
+        before = model.mlp(latent).detach().clone()
+        optimizer.zero_grad(set_to_none=True)
+        model.mlp(latent)[:, selected].square().mean().backward()
+        optimizer.step()
+        after = model.mlp(latent).detach()
+        assert not torch.equal(after[:, selected], before[:, selected])
+        torch.testing.assert_close(after[:, other], before[:, other], rtol=0, atol=0)
+
+    restored = SimBaModel(**kwargs, std_hidden_dims=[16, 16])
+    restored.load_state_dict(model.state_dict())
+    torch.testing.assert_close(restored(observations), model(observations))
+    restored(observations, stochastic_output=True)
+    model(observations, stochastic_output=True)
+    torch.testing.assert_close(restored.output_std, model.output_std)
+    torch.testing.assert_close(
+        torch.jit.script(model.as_jit())(observations["policy"], observations["perception"]), model(observations)
+    )
+    with pytest.raises(ValueError, match="requires a heteroscedastic"):
+        SimBaModel(**(kwargs | {"distribution_cfg": None}), std_hidden_dims=[16, 16])
+
+
 def test_simba_model_accepts_custom_encoder() -> None:
     """Keep the SimBa head independent of the observation encoder implementation."""
 
