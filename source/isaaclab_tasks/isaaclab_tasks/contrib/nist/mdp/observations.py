@@ -12,12 +12,11 @@ from typing import TYPE_CHECKING
 import torch
 import warp as wp
 
-from isaaclab import cloner
 from isaaclab.managers import ManagerTermBase, SceneEntityCfg
 from isaaclab.sim.utils import resolve_matching_prims_from_source
 
 from ..utils.pose_offset import Offset
-from .assembly_variants import assembly_variant_context
+from .assembly_variants import _evaluate_insertion, assembly_variant_context
 
 if TYPE_CHECKING:
     from isaaclab.assets import Articulation, RigidObject
@@ -131,15 +130,13 @@ def _sample_variant_points(
     from ..utils import mesh_ops
     from ..utils.rigid_object_hasher import RigidObjectHasher
 
-    plan = env.sim.get_clone_plan()
-    prototypes = cloner.path.get_asset_prototypes(plan, asset.cfg.prim_path)
     hasher = RigidObjectHasher(
         env.num_envs,
         asset.cfg.prim_path,
         device=env.device,
         rigid_body_root=True,
         compact_sources=True,
-        source_paths=tuple(plan.asset_cfgs[prototypes[index]].spawn.spawn_path for index in source_indices),
+        source_paths=tuple(asset.cfg.spawn.spawn_paths[index] for index in source_indices),
     )
     if hasher.num_root != asset.num_mesh_variants:
         raise ValueError(
@@ -327,6 +324,13 @@ class target_asset_pose_in_root_asset_frame(ManagerTermBase):
 
     def __init__(self, cfg: ObservationTermCfg, env: ManagerBasedEnv):
         super().__init__(cfg, env)
+        context = cfg.params.get("context")
+        self._variants = assembly_variant_context(env, context) if context is not None else None
+        if self._variants is not None:
+            output = wp.empty(self.num_envs, dtype=wp.transformf, device=self.device)
+            self._kernel_outputs = (output, None)
+            self._output_torch = wp.to_torch(output)
+            return
         target_asset_cfg: SceneEntityCfg = cfg.params["target_asset_cfg"]
         root_asset_cfg: SceneEntityCfg = cfg.params.get("root_asset_cfg", SceneEntityCfg("robot"))
         target_asset: RigidObject | Articulation = env.scene[target_asset_cfg.name]
@@ -365,8 +369,28 @@ class target_asset_pose_in_root_asset_frame(ManagerTermBase):
         root_asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
         target_asset_offset: Offset | str = _IDENTITY_OFFSET,
         root_asset_offset: Offset | str = _IDENTITY_OFFSET,
+        context: str | None = None,
     ) -> torch.Tensor:
         """Return position [m] and quaternion (x, y, z, w), shape ``(num_envs, 7)``."""
+        if self._variants is not None:
+            variants = self._variants
+            wp.launch(
+                _evaluate_insertion,
+                dim=self.num_envs,
+                inputs=[
+                    variants.variant_ids_warp,
+                    variants.fixed_asset.data.body_link_pose_w.warp,
+                    variants.held_asset.data.body_link_pose_w.warp,
+                    wp.vec2i(0, 0),
+                    *variants.insertion_geometry,
+                    None,
+                    None,
+                    True,
+                ],
+                outputs=self._kernel_outputs,
+                device=self.device,
+            )
+            return self._output_torch
         wp.launch(
             _relative_asset_pose,
             dim=self.num_envs,

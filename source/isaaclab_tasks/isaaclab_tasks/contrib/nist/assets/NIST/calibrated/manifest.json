@@ -1,0 +1,401 @@
+{
+  "assets": {
+    "bolt_m4": {
+      "geometry_sha256": "82a9b059fef7f04a4d65086e4319e27557d4859680396e8b85de7c7004c640fc",
+      "finish": "DarkSteel",
+      "materials": [
+        "/factory_bolt_m4/Content/factory_bolt_m4/Looks/OmniPBR"
+      ],
+      "source_sha256": "a48e9c777ebd6e79e13cf3a7bd6057c21e6394ef576df2d57d43c884e02575b2",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/bolt_m4.usd"
+    },
+    "nut_m4": {
+      "geometry_sha256": "f53b63f388b10445c02f051f06b43be5f2ef290c7e20bd5621fbe7c495b6ccbd",
+      "finish": "BlackSteel",
+      "materials": [
+        "/factory_nut_m4_hex/Content/factory_nut_m4_hex/Looks/OmniPBR"
+      ],
+      "source_sha256": "2d5bf2b0a714b961841f97ff2c41d3482a14fcc84499da5a3d9753854860b5ed",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/nut_m4.usd"
+    },
+    "bolt_m8": {
+      "geometry_sha256": "bca6861be72ed5680be6b01cdecb91b163c33fff9a09df522ea77719ef5ca148",
+      "finish": "DarkSteel",
+      "materials": [
+        "/factory_bolt_m8/Content/factory_bolt_m8/Looks/OmniPBR"
+      ],
+      "source_sha256": "77f5a3118de0cc5ac5669414c352f0e68247a6e7a50bc612d9d87dae79850c40",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/bolt_m8.usd"
+    },
+    "nut_m8": {
+      "geometry_sha256": "1afcdcbd08350e26f11b9c1017938d826ea18a5ec90951f9eaabe366f921819f",
+      "finish": "BlackSteel",
+      "materials": [
+        "/factory_nut_m8_hex/Content/factory_nut_m8_hex/Looks/OmniPBR"
+      ],
+      "source_sha256": "aa6d1e6ec001dcabed37d8eb1a45cca61aaa63e2b177766e96d20441be8efc63",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/nut_m8.usd"
+    },
+    "bolt_m12": {
+      "geometry_sha256": "98eb7b5dbf75540d18751e48ecf26092d4de44b5c3646eb3cbe6c0da123c6e5c",
+      "finish": "DarkSteel",
+      "materials": [
+        "/factory_bolt_m12/Content/factory_bolt_m12/Looks/material_0_615686_0_811765_0_929412_0_000000_0_010"
+      ],
+      "source_sha256": "524596b1c4a893d252228394c2eed6a936369074785675e856259eb33a545600",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/bolt_m12.usd"
+    },
+    "nut_m12": {
+      "geometry_sha256": "d6dfdf8a68ad5e348f62c06678c52a9497f6e92b7e2f59181bc050c8f1a26cea",
+      "finish": "Steel",
+      "materials": [
+        "/factory_nut_m12_hex/Content/factory_nut_m12_hex/Looks/material_0_980392_0_713725_0_003922_0_000000_0_002"
+      ],
+      "source_sha256": "7d1f70d27e933180a38a8874d775497e1c5fb8eb92198ac15a074b1d8406114c",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/nut_m12.usd"
+    },
+    "bolt_m16": {
+      "geometry_sha256": "36c259f4eac7958db365774c712383375f92576b4d191917ef58b3e7537b0f51",
+      "finish": "DarkSteel",
+      "materials": [
+        "/factory_bolt_m16_loose/Content/Looks/material_0_615686_0_811765_0_929412_0_000000_0_010"
+      ],
+      "source_sha256": "34cca088050b064d8e6709ca73e4ea3cd9c959d15e4fcf0cd7739148f7773dfc",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/bolt_m16.usd"
+    },
+    "nut_m16": {
+      "geometry_sha256": "5ab82ad1ad5b4405a2c586a6404221e5a18f42157717639f5d2cd54cf8a0be3c",
+      "finish": "Steel",
+      "materials": [
+        "/factory_nut_m16_loose/Content/Looks/material_0_980392_0_713725_0_003922_0_000000_0_002"
+      ],
+      "source_sha256": "13a6378b98c05719779511afb3129f5c89118a7af836658fdd867aec05603e1b",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/nut_m16.usd"
+    },
+    "gear_base": {
+      "geometry_sha256": "88135e5d385f17220527f03711adb502a6ff47558ec93f7fdcdf3a302a00b2fe",
+      "finish": "Steel",
+      "materials": [
+        "/factory_gear_base_loose/Content/factory_gear_base_loose/Looks/material_0_615686_0_811765_0_929412_0_000000_0_001"
+      ],
+      "source_sha256": "0c4353313c6915838ff442b77307957788310db698f1f592b022fa90f03e0d6d",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/gear_base.usd"
+    },
+    "gear_small": {
+      "geometry_sha256": "8cbf6ff6d209dbead5db1d6ce12937c1cb468688cf7977b4a97b4a6847a1275a",
+      "finish": "Steel",
+      "materials": [
+        "/factory_gear_small/Content/factory_gear_small/Looks/material_0_647059_0_647059_0_647059_0_000000_0_000000"
+      ],
+      "source_sha256": "c8cf5024af2b7290963a5d18a4612b998438064216bc8d6acce3c2cd31fed7d3",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/gear_small.usd"
+    },
+    "gear_medium": {
+      "geometry_sha256": "d0f3928bde79c81753d28646fbef26b22651b6e4d2360d147a21dcee6301d70b",
+      "finish": "Steel",
+      "materials": [
+        "/factory_gear_medium/Content/factory_gear_medium/Looks/material_0_231373_0_380392_0_705882_0_000000_0_000000"
+      ],
+      "source_sha256": "fafb31f5181da58d2b60c6e2f59370774bd95672c76a5cec51e12845a10982de",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/gear_medium.usd"
+    },
+    "gear_large": {
+      "geometry_sha256": "7e14e6014edf7125a50bc2d9f7f4bd5688a3826ce19bd75ba75ba1f3884bb2bc",
+      "finish": "Steel",
+      "materials": [
+        "/factory_gear_large/Content/factory_gear_large/Looks/material_0_917647_0_917647_0_917647_0_000000_0_000000"
+      ],
+      "source_sha256": "3181a9aef9abeb5c762e13e104dcf3774439935b9f799abd77a877c0e9ad8c57",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/gear_large.usd"
+    },
+    "round_hole_4mm": {
+      "geometry_sha256": "b3fa072d6551b60dc6ba5a579e0b53192577b7e119268ba64e6ab940863df57b",
+      "finish": "Steel",
+      "materials": [
+        "/factory_round_hole_4mm_subdiv_3x/Content/factory_round_hole_4mm_subdiv_3x/Looks/material__615686_0_811765_0_929412_0_000000_0_001"
+      ],
+      "source_sha256": "5f42d9300d350b9b02fb9b530986ed3486b0bd4b2e8200d7da3f650801c60fca",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/round_hole_4mm.usd"
+    },
+    "round_peg_4mm": {
+      "geometry_sha256": "feed5636d8341114ce5e9e96f973e444b88fc8b954ed601bf1ceaeaf2e120e07",
+      "finish": "Steel",
+      "materials": [
+        "/factory_round_peg_4mm_tight/Content/factory_round_peg_4mm_tight/Looks/material__980392_0_713725_0_003922_0_000000_0_031"
+      ],
+      "source_sha256": "784f34500b0ab85e1745c547f4cba8bd0b8600a0d70eb5b5f368a9d45cef6d13",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/round_peg_4mm.usd"
+    },
+    "round_hole_8mm": {
+      "geometry_sha256": "73ead9409a89872bc4bbb0eb3872a7cad56e4c51cba3b3d6ca18d475bb3d0f57",
+      "finish": "Steel",
+      "materials": [
+        "/factory_round_hole_8mm_subdiv_3x/Content/factory_round_hole_8mm_subdiv_3x/Looks/material__615686_0_811765_0_929412_0_000000_0_002"
+      ],
+      "source_sha256": "f246f78960168e8071ec5c14a4aec9a4251a5a6661481589ac5e60b4fd3a496e",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/round_hole_8mm.usd"
+    },
+    "round_peg_8mm": {
+      "geometry_sha256": "adc861296e23b15bc813853d03c9c18bfaa15091e3360c23200bf7ca87ba9a26",
+      "finish": "Steel",
+      "materials": [
+        "/factory_round_peg_8mm_tight/Content/factory_round_peg_8mm_tight/Looks/material__980392_0_713725_0_003922_0_000000_0_019"
+      ],
+      "source_sha256": "3ed928d899ab416336f1fa17b3ed93e54ef446394fe289c260b9b30f002da3d4",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/round_peg_8mm.usd"
+    },
+    "round_hole_12mm": {
+      "geometry_sha256": "2917fc41c2915caff51577f5c4ca1a3232ba43094697ac3fa695c3d2efed163e",
+      "finish": "Steel",
+      "materials": [
+        "/factory_round_hole_12mm_subdiv_3x/Content/factory_round_hole_12mm_subdiv_3x/Looks/material__615686_0_811765_0_929412_0_000000_0_007"
+      ],
+      "source_sha256": "9c5fec675fd3db8a59f8776a01dce03163fd95498f5058161771952d6d0297c6",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/round_hole_12mm.usd"
+    },
+    "round_peg_12mm": {
+      "geometry_sha256": "a979b2d2d7f3728bad505ebbec77c2c603d95e624eaca2f6c29809f8475dc7c2",
+      "finish": "Steel",
+      "materials": [
+        "/factory_round_peg_12mm_tight/Content/factory_round_peg_12mm_tight/Looks/material__980392_0_713725_0_003922_0_000000_0_021"
+      ],
+      "source_sha256": "6df895048bb12698cb096277fb703182327408f764fc99659c6225084ca45c86",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/round_peg_12mm.usd"
+    },
+    "round_hole_16mm": {
+      "geometry_sha256": "78096637c2096f5593a350e49729065db5ec903a418fd86822a9b5e5fb48206f",
+      "finish": "Steel",
+      "materials": [
+        "/factory_round_hole_16mm_subdiv_3x/Content/factory_round_hole_16mm_subdiv_3x/Looks/material__615686_0_811765_0_929412_0_000000_0_008"
+      ],
+      "source_sha256": "453cc8cde7d9acb75b36dc805abbf7a9757c4b19aa7c3847a3342d5703186bb8",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/round_hole_16mm.usd"
+    },
+    "round_peg_16mm": {
+      "geometry_sha256": "49699982f16d376b68b5f9e411ab93d63a81d68faec19d3a8b25c655705a5806",
+      "finish": "Steel",
+      "materials": [
+        "/factory_round_peg_16mm_tight/Content/factory_round_peg_16mm_tight/Looks/material__980392_0_713725_0_003922_0_000000_0_026"
+      ],
+      "source_sha256": "5a67131e9b9b2c6608c42d882b38fd7815248883252e86c2cd12b4129586db2e",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/round_peg_16mm.usd"
+    },
+    "rectangular_hole_4mm": {
+      "geometry_sha256": "90e8819ea5418b99735b5593fa2d5109d8a5399fbe618791a99822868b3e4053",
+      "finish": "Steel",
+      "materials": [
+        "/factory_rectangular_hole_4mm_subdiv_3x/Content/factory_rectangular_hole_4mm_subdiv_3x/Looks/material__615686_0_811765_0_929412_0_000000_0_005"
+      ],
+      "source_sha256": "ed9b4fd330b91f6052d8e1f2c8748931dde047da7b43b894f0e9e0a518d7803f",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/rectangular_hole_4mm.usd"
+    },
+    "rectangular_peg_4mm": {
+      "geometry_sha256": "6c17f06f071af672e82fad27f7896370c3fb73cbf5527cfd8bf9b867d0833d8a",
+      "finish": "BlackSteel",
+      "materials": [
+        "/factory_rectangular_peg_4mm_tight_subdiv_3x/Content/factory_rectangular_peg_4mm_tight_subdiv_3x/Looks/material__980392_0_713725_0_003922_0_000000_0_003"
+      ],
+      "source_sha256": "5753814f3b6d6d2d14395808982c0063d6464e5111e7faee6ff78037ebc72f02",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/rectangular_peg_4mm.usd"
+    },
+    "rectangular_hole_8mm": {
+      "geometry_sha256": "39eee306b70ba942bbc108bc4381860816e1b5c343dc083cbd02de6ca4d79d1a",
+      "finish": "Steel",
+      "materials": [
+        "/factory_rectangular_hole_8mm_subdiv_3x/Content/factory_rectangular_hole_8mm_subdiv_3x/Looks/material__615686_0_811765_0_929412_0_000000_0_006"
+      ],
+      "source_sha256": "0f6415f2e6e215d991e599ef0c0e49cd2d44cde4771d25b62eb6b01be4260341",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/rectangular_hole_8mm.usd"
+    },
+    "rectangular_peg_8mm": {
+      "geometry_sha256": "dd784ec769dda73e2bb1f39d59417222ca2f429a51364435c5448baccc6cfbba",
+      "finish": "BlackSteel",
+      "materials": [
+        "/factory_rectangular_peg_8mm_tight_subdiv_3x/Content/factory_rectangular_peg_8mm_tight_subdiv_3x/Looks/material__980392_0_713725_0_003922_0_000000_0_006"
+      ],
+      "source_sha256": "e9c22dc25deebccd7370e709ee2c77d2eb6856e378c801d71e511164b0cba4aa",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/rectangular_peg_8mm.usd"
+    },
+    "rectangular_hole_12mm": {
+      "geometry_sha256": "0d19224712094fe16dc36594679268913574a711c564f568e3ed56ceb0a7f2ca",
+      "finish": "Steel",
+      "materials": [
+        "/factory_rectangular_hole_12mm_subdiv_3x/Content/factory_rectangular_hole_12mm_subdiv_3x/Looks/material__615686_0_811765_0_929412_0_000000_0_003"
+      ],
+      "source_sha256": "32a93937e10c8a56cbc53df59fbd3a3dcabae22f1818c6e0889c9fdda9b28e74",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/rectangular_hole_12mm.usd"
+    },
+    "rectangular_peg_12mm": {
+      "geometry_sha256": "c1cfef795d1fbb9c823c389490027f05a5a8fcba979b4be2679bc2c3365931c3",
+      "finish": "BlackSteel",
+      "materials": [
+        "/factory_rectangular_peg_12mm_tight_subdiv_3x/Content/factory_rectangular_peg_12mm_tight_subdiv_3x/Looks/material__980392_0_713725_0_003922_0_000000_0_013"
+      ],
+      "source_sha256": "d77af295ca86ffb19b27efda836f3e9dd683db1face2488719193aa3109c579b",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/rectangular_peg_12mm.usd"
+    },
+    "rectangular_hole_16mm": {
+      "geometry_sha256": "aa1eb5b54e34b8d667d70e3644bf8912be6e1089c9475f9e8202c3f2c062c28d",
+      "finish": "Steel",
+      "materials": [
+        "/factory_rectangular_hole_16mm_subdiv_3x/Content/factory_rectangular_hole_16mm_subdiv_3x/Looks/material__615686_0_811765_0_929412_0_000000_0_004"
+      ],
+      "source_sha256": "31c1546c75b7ea481ccd62810ff99280ffa152a956af23529a740347e790ae26",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/rectangular_hole_16mm.usd"
+    },
+    "rectangular_peg_16mm": {
+      "geometry_sha256": "05292ccd8e57383c972c89d59e860d23db261d504d92107d5079011ced85f265",
+      "finish": "Steel",
+      "materials": [
+        "/factory_rectangular_peg_16mm_tight_subdiv_3x/Content/factory_rectangular_peg_16mm_tight_subdiv_3x/Looks/material__980392_0_713725_0_003922_0_000000_0_001"
+      ],
+      "source_sha256": "5278f4af26c8c6932ed24940f99ab5c757eb654fd6acd56d35ef0e8d3cb8bc39",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/rectangular_peg_16mm.usd"
+    },
+    "usb_a_socket": {
+      "geometry_sha256": "93ab143cfdb678c5539c551377135eb1198eeebcf87c9b8825baa69e096830e2",
+      "finish": "BlackPlastic",
+      "materials": [
+        "/factory_usb_a_socket/Content/factory_usb_a_socket/Looks/material__329412_0_792157_0_792157_0_000000_0_000000"
+      ],
+      "source_sha256": "d1db249149d0ba016b4b04422e158a524e6d81ee2000322a1326c5e221735cfb",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/usb_a_socket.usd"
+    },
+    "usb_a_plug": {
+      "geometry_sha256": "1653fe5a64c6d882fe137b2b69e47bb75f1b080c09e54f8892673a963681cafb",
+      "finish": "BlackPlastic",
+      "materials": [
+        "/factory_usb_a_plug/Content/factory_usb_a_plug/Looks/material__000000_0_600000_0_000000_0_000000_0_000000"
+      ],
+      "source_sha256": "9cd190b655f3c18922d0f09515c7a94d609a0b8a39df7f888bddc941cf65fd0d",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/usb_a_plug.usd"
+    },
+    "waterproof_socket": {
+      "geometry_sha256": "ccd77898f8b8655ded6cd414af8ce180f1a83ff96763344ec056314ab154b842",
+      "finish": "Socket",
+      "materials": [
+        "/factory_waterproof_socket/Content/factory_waterproof_socket/Looks/material__596078_0_666667_0_686275_0_000000_0_001",
+        "/factory_waterproof_socket/Content/factory_waterproof_socket/Looks/material__600000_0_600000_0_600000_0_000000_0_001",
+        "/factory_waterproof_socket/Content/factory_waterproof_socket/Looks/material__768627_0_749020_0_647059_0_000000_0_001"
+      ],
+      "source_sha256": "5df49e47896d6f1a62bd6bb30c69031af04f9b63dd8c60778676c4436275c1da",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/waterproof_socket.usd"
+    },
+    "waterproof_plug": {
+      "geometry_sha256": "9174071254dd4db8d3954a5df02843724704a940bba679ed6a0028c304ddf61b",
+      "finish": "Socket",
+      "materials": [
+        "/factory_waterproof_plug/Content/factory_waterproof_plug/Looks/material__000000_0_600000_0_000000_0_000000_0_000000",
+        "/factory_waterproof_plug/Content/factory_waterproof_plug/Looks/material__596078_0_666667_0_686275_0_000000_0_000000",
+        "/factory_waterproof_plug/Content/factory_waterproof_plug/Looks/material__600000_0_600000_0_600000_0_000000_0_000000",
+        "/factory_waterproof_plug/Content/factory_waterproof_plug/Looks/material__768627_0_749020_0_647059_0_000000_0_000000"
+      ],
+      "source_sha256": "93ec56e2ec12bb89c1b3ad3a02d5be586f35a13649e354a723eba6f1ef9bae77",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/waterproof_plug.usd"
+    },
+    "bnc_socket": {
+      "geometry_sha256": "29f412319f0dd28b22e2da12b8d678023d18b52d6a1d0ab22badc8f05ef753c2",
+      "finish": "Socket",
+      "materials": [
+        "/factory_bnc_socket/Content/factory_bnc_socket/Looks/material_0_615686_0_811765_0_929412_0_000000_0_010"
+      ],
+      "source_sha256": "04cd0bc73c4e898bd9c3a1d2c2153af146c827ebfcaf9090855fcb446557630d",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/bnc_socket.usd"
+    },
+    "bnc_plug": {
+      "geometry_sha256": "619761a74c3a57f1ed53e7cb747b76a332d4e9f497b795812cb0993433ee7284",
+      "finish": "Steel",
+      "materials": [
+        "/factory_bnc_plug/Content/factory_bnc_plug/Looks/material_0_231373_0_380392_0_705882_0_000000_0_000000"
+      ],
+      "source_sha256": "388421135c076d2145e566a78136ac79c268015c62005384ea070c30caf96384",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/bnc_plug.usd"
+    },
+    "dsub_socket_real2sim": {
+      "geometry_sha256": "0ce21aefa742781712dbdc5c5a116742aeed85f151d66233c936f010aae925fe",
+      "finish": "Socket",
+      "materials": [
+        "/dsub_socket/Content/connector/d_sub_female_connector/Looks/material__796078_0_823529_0_937255_0_000000_0_010",
+        "/dsub_socket/Content/connector/d_sub_female_connector/Looks/material__301961_0_301961_0_301961_0_000000_0_010",
+        "/dsub_socket/Content/connector/d_sub_female_connector/Looks/material__874510_0_874510_0_874510_0_000000_0_010"
+      ],
+      "preserved_dark_materials": [
+        "/dsub_socket/Content/connector/d_sub_female_connector/Looks/material__000000_0_000000_0_000000_0_000000_0_010"
+      ],
+      "source_sha256": "90e2b98de8ed1737e00a7bdc1aa35e96379bc94bda0a52f6eaa8fc4e82825bb2",
+      "body_root_normalized": true,
+      "source": "repository:source/isaaclab_tasks/isaaclab_tasks/contrib/nist/assets/NIST/dsub_socket_real2sim.usda"
+    },
+    "dsub_plug_real2sim": {
+      "geometry_sha256": "8b9b63e319f49d522f4b0ef96daa14e3e266575cb48d4bc43c00ffefdae52678",
+      "finish": "Steel",
+      "materials": [
+        "/dsub_plug/Content/connector/d_sub_male/Looks/material__301961_0_301961_0_301961_0_000000_0_011",
+        "/dsub_plug/Content/connector/d_sub_male/Looks/material__780392_0_780392_0_780392_0_000000_0_005",
+        "/dsub_plug/Content/connector/d_sub_male/Looks/material__874510_0_874510_0_874510_0_000000_0_011",
+        "/dsub_plug/Content/connector/d_sub_male/Looks/material__796078_0_823529_0_937255_0_000000_0_011",
+        "/dsub_plug/Content/connector/d_sub_male/Looks/material__705882_0_447059_0_000000_0_000000_0_005"
+      ],
+      "preserved_dark_materials": [
+        "/dsub_plug/Content/connector/d_sub_male/Looks/material__000000_0_000000_0_000000_0_000000_0_011"
+      ],
+      "source_sha256": "112026b9ffc7ad9a807a0b1e26ab4592dcfc43c97ac2265892b5c2218013711e",
+      "body_root_normalized": true,
+      "source": "repository:source/isaaclab_tasks/isaaclab_tasks/contrib/nist/assets/NIST/dsub_plug_real2sim.usda"
+    },
+    "rj45_socket": {
+      "geometry_sha256": "91098b2aa9893d41ed77338c87b6704632e0dc06c98ebd2939599485124b5471",
+      "finish": "BluePlastic",
+      "materials": [
+        "/factory_rj45_socket/Content/factory_rj45_socket/Looks/material_0_615686_0_811765_0_929412_0_000000_0_010"
+      ],
+      "source_sha256": "936c021b7fc29514d1bf92abd9f301bd365769088bacaaebcb440be4aba1dc04",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/rj45_socket.usd"
+    },
+    "rj45_plug": {
+      "geometry_sha256": "71ce7c1343105fdc84780902e3802b620f2a39dd80a5ef3dcc377abeb1a6b16d",
+      "finish": "Socket",
+      "materials": [
+        "/factory_rj45_plug/Content/factory_rj45_plug/Looks/material_0_917647_0_917647_0_917647_0_000000_0_000000"
+      ],
+      "source_sha256": "e4574602f8dddaf157f374c58a1b2c2770bf504f177a8889ea3bc41aec944688",
+      "body_root_normalized": true,
+      "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/6.2/Isaac/IsaacLab/Factory/NIST/rj45_plug.usd"
+    }
+  }
+}

@@ -41,8 +41,6 @@ class CollisionAnalyzer:
         self.cfg = cfg
         self.asset: RigidObject = env.scene[cfg.asset_cfg.name]
         self.obstacles: list[RigidObject] = [env.scene[cfg.name] for cfg in cfg.obstacle_cfgs]
-        plan = env.sim.get_clone_plan()
-        source_paths = cloner.path.get_asset_prototype_paths(plan)
         device = env.device
         min_dist_by_obstacle = cfg.min_dist_by_obstacle
         obstacle_names = [obstacle_cfg.name for obstacle_cfg in cfg.obstacle_cfgs]
@@ -73,9 +71,7 @@ class CollisionAnalyzer:
                 device=device,
                 rigid_body_root=True,
                 compact_sources=True,
-                source_paths=tuple(
-                    source_paths[index] for index in cloner.path.get_asset_prototypes(plan, self.asset.cfg.prim_path)
-                ),
+                source_paths=self.asset.cfg.spawn.spawn_paths,
                 geometry_policy=getattr(cfg.asset_cfg, "geometry_policy", "authored_collision"),
             )
             if asset_hasher.num_root != num_asset_variants:
@@ -183,13 +179,7 @@ class CollisionAnalyzer:
                 device="cpu",
                 rigid_body_root=num_variants > 1,
                 compact_sources=not articulated,
-                source_paths=(
-                    tuple(
-                        source_paths[index] for index in cloner.path.get_asset_prototypes(plan, obstacle.cfg.prim_path)
-                    )
-                    if num_variants > 1
-                    else None
-                ),
+                source_paths=(obstacle.cfg.spawn.spawn_paths if num_variants > 1 else None),
                 geometry_policy=getattr(obstacle_cfg, "geometry_policy", "authored_collision"),
                 body_names=selected_body_names,
             )

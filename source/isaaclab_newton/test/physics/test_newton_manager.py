@@ -118,13 +118,14 @@ def test_all_shapes_sdf_provisions_analytic_colliders(device):
     builder.begin_world()
     body = builder.add_body(mass=1.0)
     builder.add_shape_box(body=body, hx=0.1, hy=0.1, hz=0.1)
-    builder.add_shape_sphere(body=body, radius=0.05)
+    builder.add_shape_sphere(body=body, radius=0.05, cfg=builder.ShapeConfig(sdf_max_resolution=64))
     builder.end_world()
 
     backend = NewtonBackend(NewtonBackendCfg(physics_cfg=cfg, device=device), builder, dt=0.01)
 
     assert collision.to_pipeline_args()["speculative_contact_gap_max"] == 0.01
     assert backend.model.shape_count == 2
+    assert builder.shape_sdf_max_resolution == [32, 64]
     assert (backend.model._shape_sdf_index.numpy() >= 0).all()
     assert (backend.model.shape_edge_range.numpy()[:, 1] > 0).all()
     backend.init_solver()

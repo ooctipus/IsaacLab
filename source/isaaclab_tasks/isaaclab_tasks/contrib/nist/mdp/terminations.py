@@ -134,9 +134,16 @@ class variant_progress_context(_ProgressContextBase):
         fixed_asset_cfg: SceneEntityCfg,
         variant_context: str = "assembly_variants",
     ) -> torch.Tensor:
-        held_pose = self.variants.apply("held_align", self.held_asset)
-        fixed_pose = self.variants.apply("assembled", self.fixed_asset)
-        return self._update(env, held_pose, fixed_pose)
+        position, angle = self.variants.insertion_errors()
+        self.euler_xy_diff.copy_(angle)
+        self.xy_distance.copy_(position[:, :2].norm(dim=-1))
+        self.z_distance.copy_(position[:, 2])
+        self.orientation_aligned.copy_(self.euler_xy_diff < 0.025)
+        self.position_centered.copy_(self.xy_distance < 0.0025)
+        self.z_distance_reached.copy_(self.z_distance < self.success_threshold)
+        self.is_success.copy_(self.orientation_aligned & self.position_centered & self.z_distance_reached)
+        env.extras["successes"] = self.is_success
+        return self.dummy_false_tensor
 
 
 def success_termination(env: ManagerBasedRLEnv, context: str = "progress_context") -> torch.Tensor:
