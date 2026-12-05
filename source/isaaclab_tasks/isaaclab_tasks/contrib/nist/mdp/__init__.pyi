@@ -27,6 +27,8 @@ __all__ = [
     "reset_variant_held_asset_on_fixed_asset",
     "reset_variant_held_asset_in_gripper",
     "sample_settled_asset_pose",
+    "randomize_variant_asset_properties",
+    "apply_variant_asset_properties",
     "grasp_variant_held_asset",
     "reset_variant_end_effector_around_asset",
     "target_asset_pose_in_root_asset_frame",
@@ -88,6 +90,8 @@ from .terminations import (
     variant_progress_context,
 )
 from .variant_events import (
+    apply_variant_asset_properties,
+    randomize_variant_asset_properties,
     grasp_variant_held_asset,
     reset_variant_board_under_fixed_asset,
     reset_variant_end_effector_around_asset,

@@ -264,6 +264,7 @@ SCENE_RESET = EventTerm(
                 mode="reset",
                 params={},
             ),
+            "apply_variant_properties": EventTerm(func=mdp.apply_variant_asset_properties, mode="reset"),
             "reset_robot": EventTerm(
                 func=mdp.reset_joints_by_offset,
                 mode="reset",

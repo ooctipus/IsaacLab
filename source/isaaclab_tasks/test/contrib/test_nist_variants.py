@@ -82,8 +82,8 @@ def test_static_and_variant_tasks_resolve_with_their_policy_inputs():
     choice = reset.params["terms"]["reset_strategies"]
     assert list(choice.params["terms"]) == ["start_random"]
     assert variant.episode_length_s == 14.0
-    assert variant.events.held_asset_material.mode == variant.events.fixed_asset_material.mode == "startup"
-    assert list(variant.events.__dict__).index("held_asset_material") < list(variant.events.__dict__).index(
+    assert variant.events.variant_properties.mode == "reset"
+    assert list(variant.events.__dict__).index("variant_properties") > list(variant.events.__dict__).index(
         "reset_strategies"
     )
 

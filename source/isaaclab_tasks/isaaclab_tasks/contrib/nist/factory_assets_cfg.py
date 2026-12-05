@@ -263,43 +263,43 @@ NUT_M8_CFG = _assembly_asset_cfg("NUT_M8", "nut_m8.usd", 0.03, is_socket=False)
 BOLT_M4_CFG = _assembly_asset_cfg("BOLT_M4", "bolt_m4.usd", 0.05, is_socket=True)
 NUT_M4_CFG = _assembly_asset_cfg("NUT_M4", "nut_m4.usd", 0.03, is_socket=False)
 HOLE_16MM_CFG = _assembly_asset_cfg("HOLE_16MM", "round_hole_16mm.usd", 0.05, is_socket=True)
-ROD_16MM_CFG = _assembly_asset_cfg("ROD_16MM", "round_peg_16mm.usd", 0.019, is_socket=False)
+ROD_16MM_CFG = _assembly_asset_cfg("ROD_16MM", "round_peg_16mm.usd", 0.078, is_socket=False)
 HOLE_12MM_CFG = _assembly_asset_cfg("HOLE_12MM", "round_hole_12mm.usd", 0.05, is_socket=True)
-ROD_12MM_CFG = _assembly_asset_cfg("ROD_12MM", "round_peg_12mm.usd", 0.019, is_socket=False)
+ROD_12MM_CFG = _assembly_asset_cfg("ROD_12MM", "round_peg_12mm.usd", 0.044, is_socket=False)
 HOLE_8MM_CFG = _assembly_asset_cfg("HOLE_8MM", "round_hole_8mm.usd", 0.05, is_socket=True)
-ROD_8MM_CFG = _assembly_asset_cfg("ROD_8MM", "round_peg_8mm.usd", 0.019, is_socket=False)
+ROD_8MM_CFG = _assembly_asset_cfg("ROD_8MM", "round_peg_8mm.usd", 0.02, is_socket=False)
 HOLE_4MM_CFG = _assembly_asset_cfg("HOLE_4MM", "round_hole_4mm.usd", 0.05, is_socket=True)
-ROD_4MM_CFG = _assembly_asset_cfg("ROD_4MM", "round_peg_4mm.usd", 0.019, is_socket=False)
+ROD_4MM_CFG = _assembly_asset_cfg("ROD_4MM", "round_peg_4mm.usd", 0.005, is_socket=False)
 RECTANGULAR_HOLE_16MM_CFG = _assembly_asset_cfg(
     "RECTANGULAR_HOLE_16MM", "rectangular_hole_16mm.usd", 0.05, is_socket=True
 )
 RECTANGULAR_PEG_16MM_CFG = _assembly_asset_cfg(
-    "RECTANGULAR_PEG_16MM", "rectangular_peg_16mm.usd", 0.019, is_socket=False
+    "RECTANGULAR_PEG_16MM", "rectangular_peg_16mm.usd", 0.063, is_socket=False
 )
 RECTANGULAR_HOLE_12MM_CFG = _assembly_asset_cfg(
     "RECTANGULAR_HOLE_12MM", "rectangular_hole_12mm.usd", 0.05, is_socket=True
 )
 RECTANGULAR_PEG_12MM_CFG = _assembly_asset_cfg(
-    "RECTANGULAR_PEG_12MM", "rectangular_peg_12mm.usd", 0.019, is_socket=False
+    "RECTANGULAR_PEG_12MM", "rectangular_peg_12mm.usd", 0.037, is_socket=False
 )
 RECTANGULAR_HOLE_8MM_CFG = _assembly_asset_cfg("RECTANGULAR_HOLE_8MM", "rectangular_hole_8mm.usd", 0.05, is_socket=True)
-RECTANGULAR_PEG_8MM_CFG = _assembly_asset_cfg("RECTANGULAR_PEG_8MM", "rectangular_peg_8mm.usd", 0.019, is_socket=False)
+RECTANGULAR_PEG_8MM_CFG = _assembly_asset_cfg("RECTANGULAR_PEG_8MM", "rectangular_peg_8mm.usd", 0.022, is_socket=False)
 RECTANGULAR_HOLE_4MM_CFG = _assembly_asset_cfg("RECTANGULAR_HOLE_4MM", "rectangular_hole_4mm.usd", 0.05, is_socket=True)
-RECTANGULAR_PEG_4MM_CFG = _assembly_asset_cfg("RECTANGULAR_PEG_4MM", "rectangular_peg_4mm.usd", 0.019, is_socket=False)
-LARGE_GEAR_CFG = _assembly_asset_cfg("LARGE_GEAR", "gear_large.usd", 0.019, is_socket=False)
-MEDIUM_GEAR_CFG = _assembly_asset_cfg("MEDIUM_GEAR", "gear_medium.usd", 0.012, is_socket=False)
-SMALL_GEAR_CFG = _assembly_asset_cfg("SMALL_GEAR", "gear_small.usd", 0.019, is_socket=False)
+RECTANGULAR_PEG_4MM_CFG = _assembly_asset_cfg("RECTANGULAR_PEG_4MM", "rectangular_peg_4mm.usd", 0.006, is_socket=False)
+LARGE_GEAR_CFG = _assembly_asset_cfg("LARGE_GEAR", "gear_large.usd", 0.051, is_socket=False)
+MEDIUM_GEAR_CFG = _assembly_asset_cfg("MEDIUM_GEAR", "gear_medium.usd", 0.025, is_socket=False)
+SMALL_GEAR_CFG = _assembly_asset_cfg("SMALL_GEAR", "gear_small.usd", 0.005, is_socket=False)
 GEAR_BASE_CFG = _assembly_asset_cfg("GEAR_BASE", "gear_base.usd", 0.05, is_socket=True)
-USBA_PLUG_CFG = _assembly_asset_cfg("USB_A_PLUG", "usb_a_plug.usd", 0.05, is_socket=False)
+USBA_PLUG_CFG = _assembly_asset_cfg("USB_A_PLUG", "usb_a_plug.usd", 0.015, is_socket=False)
 USBA_SOCKET_CFG = _assembly_asset_cfg("USB_A_Socket", "usb_a_socket.usd", 0.012, is_socket=True)
 WATERPROOF_SOCKET_CFG = _assembly_asset_cfg("WATERPROOF_SOCKET", "waterproof_socket.usd", 0.05, is_socket=True)
-WATERPROOF_PLUG_CFG = _assembly_asset_cfg("WATERPROOF_PLUG", "waterproof_plug.usd", 0.05, is_socket=False)
+WATERPROOF_PLUG_CFG = _assembly_asset_cfg("WATERPROOF_PLUG", "waterproof_plug.usd", 0.047, is_socket=False)
 DSUB_SOCKET_CFG = _assembly_asset_cfg("D_SUB_SOCKET", "dsub_socket_real2sim.usd", 0.05, is_socket=True)
-DSUB_PLUG_CFG = _assembly_asset_cfg("D_SUB_PLUG", "dsub_plug_real2sim.usd", 0.005, is_socket=False)
+DSUB_PLUG_CFG = _assembly_asset_cfg("D_SUB_PLUG", "dsub_plug_real2sim.usd", 0.028, is_socket=False)
 BNC_SOCKET_CFG = _assembly_asset_cfg("BNC_SOCKET", "bnc_socket.usd", 0.05, is_socket=True)
-BNC_PLUG_CFG = _assembly_asset_cfg("BNC_PLUG", "bnc_plug.usd", 0.05, is_socket=False)
+BNC_PLUG_CFG = _assembly_asset_cfg("BNC_PLUG", "bnc_plug.usd", 0.008, is_socket=False)
 RJ45_SOCKET_CFG = _assembly_asset_cfg("RJ45_SOCKET", "rj45_socket.usd", 0.05, is_socket=True)
-RJ45_PLUG_CFG = _assembly_asset_cfg("RJ45_PLUG", "rj45_plug.usd", 0.05, is_socket=False)
+RJ45_PLUG_CFG = _assembly_asset_cfg("RJ45_PLUG", "rj45_plug.usd", 0.006, is_socket=False)
 
 # The board plate renders the holes; retain their target colliders for the baseline pair-force sensor.
 for _hole_cfg in (
