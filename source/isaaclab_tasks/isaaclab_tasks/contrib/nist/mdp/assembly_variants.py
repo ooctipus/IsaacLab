@@ -16,6 +16,7 @@ import warp as wp
 import isaaclab.utils.math as math_utils
 from isaaclab.managers import EventTermCfg, ManagerTermBase, SceneEntityCfg
 
+from ..assembly_keypoints import SymmetryOffsets
 from ..assembly_profile import AssemblyProfile
 from ..assembly_variants import ASSEMBLY_VARIANT_NAMES, ASSEMBLY_VARIANTS
 
@@ -31,6 +32,133 @@ _RANGE_NAMES = ("grasped", "grasped_centered")
 _AXES = ("x", "y", "z", "roll", "pitch", "yaw")
 
 
+@wp.func
+def _success_rotation_score(q: wp.quatf, axis: wp.vec3f, free_twist: bool, included: wp.vec3f) -> float:
+    """Squared error of the selected roll/pitch/yaw coordinates after removing free axial twist."""
+    q = wp.normalize(q)
+    vector = wp.vec3f(q[0], q[1], q[2])
+    if free_twist:
+        axial = wp.dot(vector, axis)
+        twist_length = wp.sqrt(q[3] * q[3] + axial * axial)
+        if twist_length > 0.0:
+            vector = (q[3] * (vector - axial * axis) - axial * wp.cross(vector, axis)) / twist_length
+            q = wp.quatf(vector[0], vector[1], vector[2], twist_length)
+    x, y, z, w = q[0], q[1], q[2], q[3]
+    roll, pitch, yaw = float(0.0), float(0.0), float(0.0)
+    if included[0] != 0.0:
+        roll = wp.atan2(2.0 * (w * x + y * z), 1.0 - 2.0 * (x * x + y * y))
+    if included[1] != 0.0:
+        pitch = wp.asin(wp.clamp(2.0 * (w * y - z * x), -1.0, 1.0))
+    if included[2] != 0.0:
+        yaw = wp.atan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z))
+    return roll * roll + pitch * pitch + yaw * yaw
+
+
+@wp.kernel
+def _evaluate_insertion(
+    variant_ids: wp.array(dtype=wp.int32),
+    fixed: wp.array2d(dtype=wp.transformf),
+    held: wp.array2d(dtype=wp.transformf),
+    body_ids: wp.vec2i,
+    assembled: wp.array(dtype=wp.transformf),
+    assembled_in_tip: wp.array(dtype=wp.transformf),
+    candidates: wp.array2d(dtype=wp.transformf),
+    counts: wp.array(dtype=wp.int32),
+    axes: wp.array(dtype=wp.vec3f),
+    modes: wp.array(dtype=wp.int32),
+    frame_radii: wp.array(dtype=float),
+    success_axes: wp.array(dtype=wp.spatial_vectorf),
+    seating_planes: wp.array(dtype=float),
+    observe: bool,
+    observations: wp.array(dtype=wp.transformf),
+    progress: wp.array(dtype=wp.vec4f),
+):
+    env_id = wp.tid()
+    variant = variant_ids[env_id] if variant_ids.shape[0] else 0
+    mode = modes[variant]
+    fixed_pose = fixed[env_id, body_ids[0]]
+    held_pose = held[env_id, body_ids[1]]
+    goal = assembled[variant]
+    fixed_q = wp.transform_get_rotation(fixed_pose)
+    goal_q = fixed_q * wp.transform_get_rotation(goal)
+    delta = wp.transform_get_translation(held_pose) - wp.transform_get_translation(fixed_pose)
+    delta -= wp.quat_rotate(fixed_q, wp.transform_get_translation(goal))
+    local_p = wp.quat_rotate_inv(goal_q, delta)
+    local_q = wp.quat_inverse(goal_q) * wp.transform_get_rotation(held_pose)
+
+    axis = axes[variant]
+    position_axes = wp.vec3f(1.0)
+    rotation_axes = wp.vec3f(1.0)
+    seating = wp.vec3f(0.0)
+    if not observe:
+        included = success_axes[variant]
+        position_axes = wp.vec3f(included[0], included[1], included[2])
+        rotation_axes = wp.vec3f(included[3], included[4], included[5])
+        seating = wp.vec3f(0.0, 0.0, seating_planes[variant])
+    partial_rotation = wp.dot(rotation_axes, rotation_axes) < 3.0
+    best = candidates[variant, 0]
+    best_q = local_q * wp.transform_get_rotation(best)
+    if mode > 0:
+        best_score = float(-1.0e30)
+        for j in range(counts[variant]):
+            candidate = candidates[variant, j]
+            q = local_q * wp.transform_get_rotation(candidate)
+            score = float(0.0)
+            if observe:
+                # Mean squared displacement of +/- radius along each frame axis, relative to the goal.
+                position = local_p + wp.quat_rotate(local_q, wp.transform_get_translation(candidate))
+                unit_q = wp.normalize(q)
+                rotation_distance = (8.0 / 3.0) * wp.max(0.0, 1.0 - unit_q[3] * unit_q[3])
+                if mode >= 2:
+                    cosine = wp.clamp(wp.dot(wp.quat_rotate(unit_q, axis), axis), -1.0, 1.0)
+                    rotation_distance = (4.0 / 3.0) * (1.0 - cosine)
+                radius = frame_radii[variant]
+                score = -wp.dot(position, position) - radius * radius * rotation_distance
+            elif partial_rotation:
+                score = -_success_rotation_score(q, axis, mode >= 2, rotation_axes)
+            else:
+                score = wp.abs(q[3])
+                if mode >= 2:
+                    score = wp.dot(wp.quat_rotate(q, axis), axis)
+            better = score > best_score
+            if not observe and wp.abs(score - best_score) <= 1.0e-12:
+                position = local_p + wp.quat_rotate(local_q, wp.transform_get_translation(candidate))
+                previous = local_p + wp.quat_rotate(local_q, wp.transform_get_translation(best))
+                position = wp.cw_mul(position - seating, position_axes)
+                previous = wp.cw_mul(previous - seating, position_axes)
+                better = wp.dot(position, position) < wp.dot(previous, previous)
+            if better:
+                best_score = score
+                best = candidate
+                best_q = q
+    pos = local_p + wp.quat_rotate(local_q, wp.transform_get_translation(best))
+
+    if observe:
+        if mode == 2:
+            # A declared continuous axis removes unobservable twist.
+            axial = axis * wp.dot(wp.vec3f(best_q[0], best_q[1], best_q[2]), axis)
+            twist = wp.normalize(wp.quatf(axial[0], axial[1], axial[2], best_q[3]))
+            best_q = best_q * wp.quat_inverse(twist)
+        pose = assembled_in_tip[variant] * wp.transformf(pos, best_q)
+        q = wp.transform_get_rotation(pose)
+        if mode >= 0 and q[3] < 0.0:
+            q = -q
+        observations[env_id] = wp.transformf(wp.transform_get_translation(pose), q)
+    else:
+        error = float(0.0)
+        x, y, z, w = best_q[0], best_q[1], best_q[2], best_q[3]
+        if partial_rotation:
+            error = wp.sqrt(_success_rotation_score(best_q, axis, mode >= 2, rotation_axes))
+        elif mode <= 1:
+            error = 2.0 * wp.atan2(wp.length(wp.vec3f(x, y, z)), wp.abs(w))
+        else:
+            rotated = wp.quat_rotate(best_q, axis)
+            error = wp.atan2(wp.length(wp.cross(rotated, axis)), wp.dot(rotated, axis))
+        # Apply each pair's selected coordinates here; termination consumes the resulting errors directly.
+        pos = wp.cw_mul(pos - seating, position_axes)
+        progress[env_id] = wp.vec4f(pos[0], pos[1], pos[2], error)
+
+
 class AssemblyVariantContext(ManagerTermBase):
     """Own the per-environment assembly index and its packed task geometry."""
 
@@ -43,6 +171,7 @@ class AssemblyVariantContext(ManagerTermBase):
         self.variant_names = names
         self.fixed_asset: RigidObject = env.scene[cfg.params["fixed_asset_cfg"].name]
         self.held_asset: RigidObject = env.scene[cfg.params["held_asset_cfg"].name]
+        self.board: RigidObject = env.scene["nistboard"]
         self.num_variants = len(ASSEMBLY_VARIANTS)
         for name, asset in (("fixed", self.fixed_asset), ("held", self.held_asset)):
             if asset.num_mesh_variants != self.num_variants:
@@ -84,6 +213,52 @@ class AssemblyVariantContext(ManagerTermBase):
             [variant.held_grasp_diameter for variant in ASSEMBLY_VARIANTS], device=env.device
         )
         self._profiles = tuple(AssemblyProfile(variant.profile) for variant in ASSEMBLY_VARIANTS)
+        groups = [v.insertion_keypoint.offsets_group() for v in ASSEMBLY_VARIANTS]
+        width = max(map(len, groups))
+        poses = torch.stack([torch.cat((group, group[:1].expand(width - len(group), -1))) for group in groups])
+        axes, modes = [], []
+        for variant, group in zip(ASSEMBLY_VARIANTS, groups):
+            axis = next(
+                (
+                    axis
+                    for entry in variant.insertion_keypoint.offsets
+                    if isinstance(entry, SymmetryOffsets)
+                    for axis, angles in entry.axis_angles
+                    if not angles
+                ),
+                None,
+            )
+            axes.append(axis or (0.0, 0.0, 1.0))
+            modes.append(2 if axis else int(len(group) > 1))
+        tip = self._offsets[:, _OFFSET_NAMES.index("fixed_tip")]
+        assembled = self._offsets[:, _OFFSET_NAMES.index("assembled")]
+        tip_pos, tip_quat = math_utils.subtract_frame_transforms(
+            tip[:, :3], tip[:, 3:], assembled[:, :3], assembled[:, 3:]
+        )
+        self.insertion_geometry = (
+            wp.from_torch(assembled.contiguous(), dtype=wp.transformf),
+            wp.from_torch(torch.cat((tip_pos, tip_quat), dim=-1), dtype=wp.transformf),
+            wp.from_torch(poses.to(env.device), dtype=wp.transformf),
+            wp.array([len(group) for group in groups], dtype=wp.int32, device=env.device),
+            wp.array(axes, dtype=wp.vec3f, device=env.device),
+            wp.array(modes, dtype=wp.int32, device=env.device),
+            wp.array([v.insertion_keypoint.frame_radius for v in ASSEMBLY_VARIANTS], dtype=float, device=env.device),
+        )
+        self.success_axes = wp.array(
+            [[float(axis in v.success_axes) for axis in _AXES] for v in ASSEMBLY_VARIANTS],
+            dtype=wp.spatial_vectorf,
+            device=env.device,
+        )
+        self.seating_planes = wp.array(
+            [
+                0.0 if v.seating_face_height is None else v.seating_face_height - v.held_align.pos[2]
+                for v in ASSEMBLY_VARIANTS
+            ],
+            dtype=float,
+            device=env.device,
+        )
+        self.insertion_progress = wp.empty(env.num_envs, dtype=wp.vec4f, device=env.device)
+        self.insertion_progress_torch = wp.to_torch(self.insertion_progress)
         self._next_variant_ids = torch.zeros(env.num_envs, dtype=torch.int32, device=env.device)
 
     @property
@@ -122,6 +297,7 @@ class AssemblyVariantContext(ManagerTermBase):
         if env_ids is None:
             env_ids = torch.arange(self.fixed_asset.num_instances, device=device)
         variant_ids = self._next_variant_ids[env_ids]
+        self.board.write_mesh_variant_to_sim(variant_ids, env_ids)
         self.fixed_asset.write_mesh_variant_to_sim(variant_ids, env_ids)
         self.held_asset.write_mesh_variant_to_sim(variant_ids, env_ids)
 
@@ -155,6 +331,26 @@ class AssemblyVariantContext(ManagerTermBase):
         if env_ids is not None:
             pos, quat = pos[env_ids], quat[env_ids]
         return self.combine(name, pos, quat, env_ids)
+
+    def insertion_errors(self) -> tuple[torch.Tensor, torch.Tensor]:
+        """Return seating-relative position and angular errors over each pair's selected success coordinates."""
+        wp.launch(
+            _evaluate_insertion,
+            dim=self.num_envs,
+            inputs=[
+                self.variant_ids_warp,
+                self.fixed_asset.data.body_link_pose_w.warp,
+                self.held_asset.data.body_link_pose_w.warp,
+                wp.vec2i(0, 0),
+                *self.insertion_geometry,
+                self.success_axes,
+                self.seating_planes,
+                False,
+            ],
+            outputs=[None, self.insertion_progress],
+            device=self.device,
+        )
+        return self.insertion_progress_torch[:, :3], self.insertion_progress_torch[:, 3]
 
     def pose_range(self, name: str, env_ids: torch.Tensor) -> torch.Tensor:
         """Return per-environment pose ranges in xyz/rpy order."""

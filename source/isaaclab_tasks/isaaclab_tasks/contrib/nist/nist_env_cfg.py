@@ -38,6 +38,7 @@ class NISTObservationsCfg:
                 "target_asset_cfg": SceneEntityCfg("held_asset"),
                 "root_asset_cfg": SceneEntityCfg("fixed_asset"),
                 "target_asset_offset": "held_align",
+                "context": "assembly_variants",
                 "root_asset_offset": "fixed_tip",
             },
         )

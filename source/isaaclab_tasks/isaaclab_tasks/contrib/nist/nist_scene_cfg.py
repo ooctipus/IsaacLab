@@ -20,15 +20,16 @@ from isaaclab_tasks.utils import resolve_presets
 
 from . import nist_assets_cfg as assets
 from .assembly_variants import ASSEMBLY_VARIANTS
+from .board_fixtures import board_with_fixtures
 from .nist_presets import RobotArticulationCfg
 
 
 def _paired_clone_strategy(weights: np.ndarray, num_clones: int) -> np.ndarray:
     """Start each world with matching fixed and held assembly variants."""
     count = len(ASSEMBLY_VARIANTS)
-    if weights.size != count * count:
-        raise ValueError("NIST variants expect one fixed/held prototype pair per assembly combination.")
-    paired = np.arange(count, dtype=np.int32) * (count + 1)
+    if weights.size != count**3:
+        raise ValueError("NIST variants expect one board/fixed/held prototype per assembly combination.")
+    paired = np.arange(count, dtype=np.int32) * (count**2 + count + 1)
     return paired[cloner.sequential(weights[paired], num_clones)]
 
 
@@ -50,7 +51,11 @@ class NISTSceneCfg(InteractiveSceneCfg):
 
     ground = assets.GROUND_CFG
     table = assets.TABLE_CFG
-    nistboard = assets.NISTBOARD_CFG
+    nistboard = assets.NISTBOARD_CFG.replace(
+        spawn=_variant_spawner(
+            tuple(board_with_fixtures(assets.NISTBOARD_CFG, v.fixed_asset) for v in ASSEMBLY_VARIANTS)
+        ),
+    )
     robot: ArticulationCfg = resolve_presets(RobotArticulationCfg(), selected=("newton_mjwarp",))  # type: ignore
     fixed_asset = RigidObjectCfg(
         prim_path="{ENV_REGEX_NS}/FixedAsset",
@@ -62,8 +67,8 @@ class NISTSceneCfg(InteractiveSceneCfg):
         mesh_variant_inertia_diagonal_offset=1.0e-5,
     )
     assembly_contact = ContactSensorCfg(
-        prim_path="{ENV_REGEX_NS}/HeldAsset/.*",
-        filter_prim_paths_expr=["{ENV_REGEX_NS}/FixedAsset/.*"],
+        prim_path="{ENV_REGEX_NS}/HeldAsset",
+        filter_prim_paths_expr=["{ENV_REGEX_NS}/FixedAsset"],
         history_length=1,
         update_period=0.0,
     )

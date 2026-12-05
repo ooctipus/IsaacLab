@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from isaaclab_isaacsim.sim.schemas import PhysxArticulationCfg, PhysxCollisionCfg, PhysxRigidBodyCfg
 from isaaclab_newton.sim.schemas import (
     MujocoRigidBodyCfg,
@@ -27,6 +29,7 @@ from .assembly_keypoints import NIST_BOARD_CFG
 
 ASSET_DIR = f"{ISAACLAB_NUCLEUS_DIR}/Factory"
 ROBOT_ASSET_DIR = ASSET_DIR
+NIST_ASSET_DIR = Path(__file__).parent / "assets/NIST/calibrated"
 
 
 ASSEMBLY_SOCKET_RIGID_BODY_PROPS_CFG = [
@@ -221,13 +224,17 @@ x, y, z = NIST_BOARD_CFG.nist_board_center.pos
 NISTBOARD_CFG = RigidObjectCfg(
     prim_path="{ENV_REGEX_NS}/NistBoard",
     spawn=sim_utils.UsdFileCfg(
-        usd_path=f"{ASSET_DIR}/NIST/Taskboard/nistboard.usd",
+        usd_path=str(Path(__file__).parent / "assets/NIST/Taskboard/nistboard_real2sim.usda"),
+        mesh_collision_props={
+            "/collisions/.*": [NewtonSDFCollisionCfg(sdf_max_resolution=256)],
+            "/collisions/plate": [NewtonSDFCollisionCfg(sdf_max_resolution=1024)],
+        },
         rigid_props=sim_utils.UsdPhysicsRigidBodyCfg(kinematic_enabled=True),
         scale=(1.0, 1.0, 1.0),
         physics_material=ASSEMBLY_CONTACT_MATERIAL_CFG,
         make_uninstanceable=True,
     ),
-    init_state=RigidObjectCfg.InitialStateCfg(pos=(0.65 - x, 0.0 - y, 0.0206 - z), rot=(0.0, 1.0, 0.0, 0.0)),
+    init_state=RigidObjectCfg.InitialStateCfg(pos=(0.65 - x, 0.0 - y, 0.0305 - z), rot=(0.0, 1.0, 0.0, 0.0)),
 )
 
 
@@ -236,7 +243,7 @@ def _assembly_asset_cfg(name: str, usd_file: str, mass: float, *, is_socket: boo
     return RigidObjectCfg(
         prim_path=f"{{ENV_REGEX_NS}}/{name}",
         spawn=sim_utils.UsdFileCfg(
-            usd_path=f"{ASSET_DIR}/NIST/{usd_file}",
+            usd_path=str(NIST_ASSET_DIR / usd_file),
             rigid_props=ASSEMBLY_SOCKET_RIGID_BODY_PROPS_CFG if is_socket else ASSEMBLY_PLUG_RIGID_BODY_PROPS_CFG,
             activate_contact_sensors=True,
             mass_props=sim_utils.MassCfg(mass=mass),
@@ -287,9 +294,22 @@ USBA_PLUG_CFG = _assembly_asset_cfg("USB_A_PLUG", "usb_a_plug.usd", 0.05, is_soc
 USBA_SOCKET_CFG = _assembly_asset_cfg("USB_A_Socket", "usb_a_socket.usd", 0.012, is_socket=True)
 WATERPROOF_SOCKET_CFG = _assembly_asset_cfg("WATERPROOF_SOCKET", "waterproof_socket.usd", 0.05, is_socket=True)
 WATERPROOF_PLUG_CFG = _assembly_asset_cfg("WATERPROOF_PLUG", "waterproof_plug.usd", 0.05, is_socket=False)
-DSUB_SOCKET_CFG = _assembly_asset_cfg("D_SUB_SOCKET", "dsub_socket.usd", 0.05, is_socket=True)
-DSUB_PLUG_CFG = _assembly_asset_cfg("D_SUB_PLUG", "dsub_plug.usd", 0.005, is_socket=False)
+DSUB_SOCKET_CFG = _assembly_asset_cfg("D_SUB_SOCKET", "dsub_socket_real2sim.usd", 0.05, is_socket=True)
+DSUB_PLUG_CFG = _assembly_asset_cfg("D_SUB_PLUG", "dsub_plug_real2sim.usd", 0.005, is_socket=False)
 BNC_SOCKET_CFG = _assembly_asset_cfg("BNC_SOCKET", "bnc_socket.usd", 0.05, is_socket=True)
 BNC_PLUG_CFG = _assembly_asset_cfg("BNC_PLUG", "bnc_plug.usd", 0.05, is_socket=False)
 RJ45_SOCKET_CFG = _assembly_asset_cfg("RJ45_SOCKET", "rj45_socket.usd", 0.05, is_socket=True)
 RJ45_PLUG_CFG = _assembly_asset_cfg("RJ45_PLUG", "rj45_plug.usd", 0.05, is_socket=False)
+
+# The board plate renders the holes; retain their target colliders for the baseline pair-force sensor.
+for _hole_cfg in (
+    HOLE_4MM_CFG,
+    HOLE_8MM_CFG,
+    HOLE_12MM_CFG,
+    HOLE_16MM_CFG,
+    RECTANGULAR_HOLE_4MM_CFG,
+    RECTANGULAR_HOLE_8MM_CFG,
+    RECTANGULAR_HOLE_12MM_CFG,
+    RECTANGULAR_HOLE_16MM_CFG,
+):
+    _hole_cfg.spawn.visible = False
