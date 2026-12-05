@@ -85,6 +85,11 @@ class FactoryVariantObservationsCfg:
             self.enable_corruption = False
             self.concatenate_terms = True
 
+    @configclass
+    class FiniteEpisodeCfg(ObsGroup):
+        context = ObsTerm(func=mdp.finite_episode_context)
+
+    finite_episode: FiniteEpisodeCfg = FiniteEpisodeCfg()
     policy: PolicyCfg = PolicyCfg()
     perception: PerceptionCfg = PerceptionCfg()
 
@@ -110,8 +115,11 @@ class FactoryVariantEventCfg:
 
 @configclass
 class FactoryVariantRewardsCfg(FactoryRewardsCfg):
-    """Clear rewards from worlds with nonfinite MJWarp solver state."""
+    """Finite-episode rewards with a fixed total penalty for unsuccessful episodes."""
 
+    early_termination = None
+    success_reward = RewTerm(func=mdp.success_reward, weight=100.0)
+    failure_reward = RewTerm(func=mdp.compensated_failure, weight=-20.0)
     solver_reset_reward = RewTerm(func="isaaclab_newton.envs.mdp:zero_reward_on_solver_reset", weight=1.0)
 
 
@@ -142,6 +150,8 @@ class FactoryVariantEnvCfg(FactoryEnvCfg):
 
     def __post_init__(self) -> None:
         super().__post_init__()
+        self.episode_length_s = 25.0
+        self.is_finite_horizon = True
         self.sim.render_interval = self.decimation
         self.sim.physics = FactoryPhysicsCfg().newton_mjwarp
 

@@ -18,14 +18,23 @@ from isaaclab.sim.utils import resolve_matching_prims_from_source
 
 from ..utils.pose_offset import Offset
 from .assembly_variants import assembly_variant_context
+from .rewards import remaining_control_budget
 
 if TYPE_CHECKING:
     from isaaclab.assets import Articulation, RigidObject
-    from isaaclab.envs import ManagerBasedEnv
+    from isaaclab.envs import ManagerBasedEnv, ManagerBasedRLEnv
     from isaaclab.managers import ObservationTermCfg
 
 
 _IDENTITY_OFFSET = Offset()
+
+
+def finite_episode_context(env: ManagerBasedRLEnv) -> torch.Tensor:
+    """Expose remaining time and control budget to the return critic only."""
+    time_remaining = (1 - env.episode_length_buf.float() / env.max_episode_length).clamp(0, 1)
+    # Observation dimensions are probed before the reward manager is constructed.
+    budget = remaining_control_budget(env) if hasattr(env, "reward_manager") else torch.ones_like(time_remaining)
+    return torch.stack((time_remaining, budget), dim=-1)
 
 
 @wp.kernel

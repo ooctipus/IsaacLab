@@ -50,7 +50,8 @@ class FactoryVariantPPORunnerCfg(FactoryPPORunnerCfg):
     """PPO runner using SimBa and encoded variant point clouds."""
 
     max_iterations = 50000
-    obs_groups = {"actor": ["policy", "perception"], "critic": ["policy", "perception"]}
+    init_at_random_ep_len = False
+    obs_groups = {"actor": ["policy", "perception"], "critic": ["policy", "perception", "finite_episode"]}
     actor = SimBaModelCfg(
         distribution_cfg=RslRlMLPModelCfg.GaussianDistributionCfg(init_std=1.0, std_type="scalar"),
         obs_normalization=True,
@@ -76,3 +77,6 @@ class FactoryVariantPPORunnerCfg(FactoryPPORunnerCfg):
             )
         },
     )
+
+    def __post_init__(self) -> None:
+        self.algorithm.gamma = 1.0

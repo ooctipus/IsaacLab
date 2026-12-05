@@ -33,6 +33,8 @@ __all__ = [
     "asset_link_velocity_in_root_asset_frame",
     "scene_point_cloud_b",
     "success_reward",
+    "compensated_failure",
+    "finite_episode_context",
     "action_rate_l2_clamped",
     "action_l2_clamped",
     "out_of_bound",
@@ -75,10 +77,11 @@ from .events import (
 )
 from .observations import (
     asset_link_velocity_in_root_asset_frame,
+    finite_episode_context,
     scene_point_cloud_b,
     target_asset_pose_in_root_asset_frame,
 )
-from .rewards import action_l2_clamped, action_rate_l2_clamped, success_reward
+from .rewards import action_l2_clamped, action_rate_l2_clamped, compensated_failure, success_reward
 from .terminations import (
     assembly_contact_force,
     in_bound,
