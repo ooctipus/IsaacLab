@@ -110,9 +110,8 @@ class FactoryVariantEventCfg:
 
 @configclass
 class FactoryVariantRewardsCfg(FactoryRewardsCfg):
-    """Reward assembly success and clear nonfinite MJWarp solver state."""
+    """Clear rewards from worlds with nonfinite MJWarp solver state."""
 
-    success_reward = RewTerm(func=mdp.success_reward, weight=25.0)
     solver_reset_reward = RewTerm(func="isaaclab_newton.envs.mdp:zero_reward_on_solver_reset", weight=1.0)
 
 
