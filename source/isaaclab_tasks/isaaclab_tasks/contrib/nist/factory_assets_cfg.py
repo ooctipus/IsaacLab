@@ -255,13 +255,13 @@ def _assembly_asset_cfg(name: str, usd_file: str, mass: float, *, is_socket: boo
 
 
 BOLT_M16_CFG = _assembly_asset_cfg("BOLT_M16", "bolt_m16.usd", 0.05, is_socket=True)
-NUT_M16_CFG = _assembly_asset_cfg("NUT_M16", "nut_m16.usd", 0.03, is_socket=False)
+NUT_M16_CFG = _assembly_asset_cfg("NUT_M16", "nut_m16.usd", 0.029, is_socket=False)
 BOLT_M12_CFG = _assembly_asset_cfg("BOLT_M12", "bolt_m12.usd", 0.05, is_socket=True)
-NUT_M12_CFG = _assembly_asset_cfg("NUT_M12", "nut_m12.usd", 0.03, is_socket=False)
+NUT_M12_CFG = _assembly_asset_cfg("NUT_M12", "nut_m12.usd", 0.015, is_socket=False)
 BOLT_M8_CFG = _assembly_asset_cfg("BOLT_M8", "bolt_m8.usd", 0.05, is_socket=True)
-NUT_M8_CFG = _assembly_asset_cfg("NUT_M8", "nut_m8.usd", 0.03, is_socket=False)
+NUT_M8_CFG = _assembly_asset_cfg("NUT_M8", "nut_m8.usd", 0.004, is_socket=False)
 BOLT_M4_CFG = _assembly_asset_cfg("BOLT_M4", "bolt_m4.usd", 0.05, is_socket=True)
-NUT_M4_CFG = _assembly_asset_cfg("NUT_M4", "nut_m4.usd", 0.03, is_socket=False)
+NUT_M4_CFG = _assembly_asset_cfg("NUT_M4", "nut_m4.usd", 0.0005, is_socket=False)
 HOLE_16MM_CFG = _assembly_asset_cfg("HOLE_16MM", "round_hole_16mm.usd", 0.05, is_socket=True)
 ROD_16MM_CFG = _assembly_asset_cfg("ROD_16MM", "round_peg_16mm.usd", 0.078, is_socket=False)
 HOLE_12MM_CFG = _assembly_asset_cfg("HOLE_12MM", "round_hole_12mm.usd", 0.05, is_socket=True)

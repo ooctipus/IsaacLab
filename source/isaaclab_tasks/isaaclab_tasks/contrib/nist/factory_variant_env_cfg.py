@@ -132,7 +132,7 @@ class FactoryVariantEventCfg:
         params={
             "board_asset_cfg": SceneEntityCfg("nistboard"),
             "board_friction": ((0.35, 0.5), "uniform"),
-            "nut_mass_floor": 0.03,
+            "nut_mass_scale": ((1.0, 4.0), "log_uniform"),
             "fixed_asset_cfg": SceneEntityCfg("fixed_asset"),
             "held_asset_cfg": SceneEntityCfg("held_asset"),
             "held_friction": ((0.15, 1.0), "uniform"),

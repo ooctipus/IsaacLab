@@ -492,7 +492,7 @@ def _apply_variant_properties(
     held_bodies: wp.array(dtype=wp.int32),
     inertial_samples: wp.array(dtype=wp.vec4f),
     nut_variants: wp.array(dtype=wp.bool),
-    nut_mass_floor: float,
+    nut_mass_samples: wp.array(dtype=wp.float32),
     body_variant: wp.array(dtype=wp.int32),
     variant_start: wp.array(dtype=wp.int32),
     variant_mass: wp.array(dtype=wp.float32),
@@ -524,7 +524,7 @@ def _apply_variant_properties(
         row = variant_start[body] + variant
         nominal_mass = variant_mass[row]
         if nut_variants[variant]:
-            scale = wp.max(scale, nut_mass_floor / nominal_mass)
+            scale = nut_mass_samples[env_id]
         # Always start from the selected variant's nominal properties: repeated resets cannot compound.
         mass[body] = nominal_mass * scale
         inv_mass[body] = 1.0 / mass[body]
@@ -575,7 +575,7 @@ class randomize_variant_asset_properties(ManagerTermBase):
             wp.array(
                 [name.startswith("nut_thread_") for name in ASSEMBLY_VARIANT_NAMES], dtype=wp.bool, device=self.device
             ),
-            params["nut_mass_floor"],
+            wp.from_torch(self._sample(params["nut_mass_scale"], (env.num_envs,))),
             model.body_variant,
             model._body_variant_inertia_start,
             model._variant_mass,
@@ -622,7 +622,7 @@ class randomize_variant_asset_properties(ManagerTermBase):
         env_ids: torch.Tensor | slice | None,
         board_asset_cfg: SceneEntityCfg,
         board_friction: _PropertyDistribution,
-        nut_mass_floor: float,
+        nut_mass_scale: _PropertyDistribution,
         fixed_asset_cfg: SceneEntityCfg,
         held_asset_cfg: SceneEntityCfg,
         held_friction: _PropertyDistribution,
