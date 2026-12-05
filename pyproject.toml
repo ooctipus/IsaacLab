@@ -84,7 +84,7 @@ dependencies = [
     "gitpython>=3.1.60",  # used by RL training and experiment logging
     # ----- newton (default physics engine) -----
     # Pin the current Newton development revision until it is included in a release.
-    "newton[sim] @ git+https://github.com/ooctipus/newton.git@57d1926ef354b9120d9ef1d0dab721190df197b4",
+    "newton[sim] @ git+https://github.com/ooctipus/newton.git@eeb3266e9ac41542a46742362fafadaff2f86ded",
     # Import and mesh-processing packages used by Newton, including the ones that honoring
     # USD-authored ``physics:approximation`` requires. Keep these explicit instead of selecting
     # newton[importers], whose standalone USD dependency would overlap with usd-exchange.
@@ -444,7 +444,7 @@ override-dependencies = [
     "numpy>=2",
     "mujoco~=3.17.0",
     "mujoco-warp~=3.17.0",
-    "newton[sim] @ git+https://github.com/ooctipus/newton.git@57d1926ef354b9120d9ef1d0dab721190df197b4",
+    "newton[sim] @ git+https://github.com/ooctipus/newton.git@eeb3266e9ac41542a46742362fafadaff2f86ded",
     # Force the Newton-matched schemas over isaacsim's ==0.2.0 pin.
     "newton-usd-schemas>=0.6.0",
     # Newton's repeatable CoACD decompositions need coacd>=1.0.14; isaacsim-core 6.2 pins ==1.0.7.
