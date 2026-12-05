@@ -117,9 +117,6 @@ class FeatherPGSSolverCfg(NewtonSolverCfg):
     dense_max_constraints: int = 32
     """Maximum articulation-contact constraints per world."""
 
-    pgs_warmstart: bool = False
-    """Whether to warm-start impulses from the previous frame."""
-
     mf_max_constraints: int = 512
     """Maximum matrix-free constraints per world."""
 
