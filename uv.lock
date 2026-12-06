@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = "==3.12.*"
 resolution-markers = [
     "platform_machine == 'x86_64' and sys_platform == 'linux'",
@@ -1438,7 +1438,8 @@ version = "0.1.0"
 source = { git = "https://github.com/ooctipus/gpu-components.git?rev=fc998b97310483ce31d60c8792b4e2509514bb9b#fc998b97310483ce31d60c8792b4e2509514bb9b" }
 dependencies = [
     { name = "numpy" },
-    { name = "warp-lang" },
+    { name = "warp-lang", version = "1.20.0.dev20261114", source = { registry = "https://pypi.nvidia.com/" }, marker = "platform_machine == 'x86_64' or sys_platform == 'win32'" },
+    { name = "warp-lang", version = "1.20.0.dev20261114+fpgs.1", source = { url = "https://github.com/ooctipus/warp-nvidia/releases/download/fpgs-1.20.0.dev20261114.1/warp_lang-1.20.0.dev20261114%2Bfpgs.1-py3-none-manylinux_2_34_aarch64.whl" }, marker = "platform_machine != 'x86_64' and sys_platform != 'win32'" },
 ]
 
 [[package]]
@@ -1919,7 +1920,8 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "urllib3" },
     { name = "usd-exchange" },
-    { name = "warp-lang" },
+    { name = "warp-lang", version = "1.20.0.dev20261114", source = { registry = "https://pypi.nvidia.com/" }, marker = "platform_machine == 'x86_64' or sys_platform == 'win32'" },
+    { name = "warp-lang", version = "1.20.0.dev20261114+fpgs.1", source = { url = "https://github.com/ooctipus/warp-nvidia/releases/download/fpgs-1.20.0.dev20261114.1/warp_lang-1.20.0.dev20261114%2Bfpgs.1-py3-none-manylinux_2_34_aarch64.whl" }, marker = "platform_machine != 'x86_64' and sys_platform != 'win32'" },
 ]
 
 [package.optional-dependencies]
@@ -2215,7 +2217,8 @@ requires-dist = [
     { name = "virtualenv", marker = "extra == 'rlinf'", specifier = ">=21.7.13" },
     { name = "viser", marker = "extra == 'viser'", specifier = ">=1.0.16" },
     { name = "wandb", marker = "extra == 'wandb'", specifier = ">=0.13.11" },
-    { name = "warp-lang", specifier = "==1.20.0.dev20261114" },
+    { name = "warp-lang", marker = "platform_machine != 'aarch64'", specifier = "==1.20.0.dev20261114" },
+    { name = "warp-lang", marker = "platform_machine == 'aarch64'", url = "https://github.com/ooctipus/warp-nvidia/releases/download/fpgs-1.20.0.dev20261114.1/warp_lang-1.20.0.dev20261114%2Bfpgs.1-py3-none-manylinux_2_34_aarch64.whl" },
 ]
 provides-extras = ["tetrahedralization", "video", "importers", "test", "dev", "sb3", "skrl", "skrl-jax", "rl-games", "wandb", "rsl-rl", "torchrl", "viser", "rerun", "isaacsim", "ov", "ovphysx", "ovrtx", "mimic", "teleop", "rlinf", "leapp", "all"]
 
@@ -3479,7 +3482,8 @@ dependencies = [
     { name = "etils", extra = ["epath"] },
     { name = "mujoco" },
     { name = "numpy" },
-    { name = "warp-lang" },
+    { name = "warp-lang", version = "1.20.0.dev20261114", source = { registry = "https://pypi.nvidia.com/" }, marker = "platform_machine == 'x86_64' or sys_platform == 'win32'" },
+    { name = "warp-lang", version = "1.20.0.dev20261114+fpgs.1", source = { url = "https://github.com/ooctipus/warp-nvidia/releases/download/fpgs-1.20.0.dev20261114.1/warp_lang-1.20.0.dev20261114%2Bfpgs.1-py3-none-manylinux_2_34_aarch64.whl" }, marker = "platform_machine != 'x86_64' and sys_platform != 'win32'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/c3/82/846dc011598bcb3e6ea8949c1fc7519584a86241b50c62fab4e631519200/mujoco_warp-3.17.0.tar.gz", hash = "sha256:2a5391f9d4d7a4d0e2908e0be80ee77ad12dbf27c76a2b9724099441360b5de7", size = 2266308, upload-time = "2026-10-22T23:39:12.206Z" }
 wheels = [
@@ -3564,7 +3568,8 @@ name = "newton"
 version = "1.9.0.dev0"
 source = { git = "https://github.com/ooctipus/newton.git?rev=6146d75af46251e1b686b18366d07e03de030921#6146d75af46251e1b686b18366d07e03de030921" }
 dependencies = [
-    { name = "warp-lang" },
+    { name = "warp-lang", version = "1.20.0.dev20261114", source = { registry = "https://pypi.nvidia.com/" }, marker = "platform_machine == 'x86_64' or sys_platform == 'win32'" },
+    { name = "warp-lang", version = "1.20.0.dev20261114+fpgs.1", source = { url = "https://github.com/ooctipus/warp-nvidia/releases/download/fpgs-1.20.0.dev20261114.1/warp_lang-1.20.0.dev20261114%2Bfpgs.1-py3-none-manylinux_2_34_aarch64.whl" }, marker = "platform_machine != 'x86_64' and sys_platform != 'win32'" },
 ]
 
 [package.optional-dependencies]
@@ -4159,7 +4164,8 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "ovstage" },
     { name = "packaging" },
-    { name = "warp-lang" },
+    { name = "warp-lang", version = "1.20.0.dev20261114", source = { registry = "https://pypi.nvidia.com/" }, marker = "platform_machine == 'x86_64' or sys_platform == 'win32'" },
+    { name = "warp-lang", version = "1.20.0.dev20261114+fpgs.1", source = { url = "https://github.com/ooctipus/warp-nvidia/releases/download/fpgs-1.20.0.dev20261114.1/warp_lang-1.20.0.dev20261114%2Bfpgs.1-py3-none-manylinux_2_34_aarch64.whl" }, marker = "platform_machine != 'x86_64' and sys_platform != 'win32'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/cf/23/8206cf19ca63cedb98c9a50c3aed6fab00610a179b61853a2f83bc91619f/ovphysx-0.7.0.74035321-py3-none-manylinux_2_35_aarch64.whl", hash = "sha256:52f95d49d6c372984abc5afa24b7b99928579b785b3b81414759ffe005158c95", size = 136238203, upload-time = "2026-10-15T18:51:25.224Z" },
@@ -5417,7 +5423,8 @@ torch = [
     { name = "torch" },
 ]
 warp = [
-    { name = "warp-lang" },
+    { name = "warp-lang", version = "1.20.0.dev20261114", source = { registry = "https://pypi.nvidia.com/" }, marker = "platform_machine == 'x86_64' or sys_platform == 'win32'" },
+    { name = "warp-lang", version = "1.20.0.dev20261114+fpgs.1", source = { url = "https://github.com/ooctipus/warp-nvidia/releases/download/fpgs-1.20.0.dev20261114.1/warp_lang-1.20.0.dev20261114%2Bfpgs.1-py3-none-manylinux_2_34_aarch64.whl" }, marker = "platform_machine != 'x86_64' and sys_platform != 'win32'" },
     { name = "warp-nn" },
 ]
 
@@ -6242,21 +6249,68 @@ wheels = [
 name = "warp-lang"
 version = "1.20.0.dev20261114"
 source = { registry = "https://pypi.nvidia.com/" }
+resolution-markers = [
+    "platform_machine == 'x86_64' and sys_platform == 'linux'",
+    "platform_machine == 'AMD64' and sys_platform == 'win32'",
+]
 dependencies = [
     { name = "numpy" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.com/warp-lang/warp_lang-1.20.0.dev20261114-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:cd4d3a11bf84ced07a7e3cef828d7860f5eedbd0ed6067e924aa0e7ea1ac9bdf" },
-    { url = "https://pypi.nvidia.com/warp-lang/warp_lang-1.20.0.dev20261114-py3-none-manylinux_2_34_aarch64.whl", hash = "sha256:ea50b4f998cb5295476890f9f5b423f04234f3257650115a577cbeb93c6c679a" },
     { url = "https://pypi.nvidia.com/warp-lang/warp_lang-1.20.0.dev20261114-py3-none-win_amd64.whl", hash = "sha256:c6ab5781cca241d3e73791aac3bd4425d2b04df0b9952d3765e703292720584f" },
 ]
+
+[[package]]
+name = "warp-lang"
+version = "1.20.0.dev20261114+fpgs.1"
+source = { url = "https://github.com/ooctipus/warp-nvidia/releases/download/fpgs-1.20.0.dev20261114.1/warp_lang-1.20.0.dev20261114%2Bfpgs.1-py3-none-manylinux_2_34_aarch64.whl" }
+resolution-markers = [
+    "platform_machine == 'aarch64' and sys_platform == 'linux'",
+]
+dependencies = [
+    { name = "numpy" },
+]
+wheels = [
+    { url = "https://github.com/ooctipus/warp-nvidia/releases/download/fpgs-1.20.0.dev20261114.1/warp_lang-1.20.0.dev20261114%2Bfpgs.1-py3-none-manylinux_2_34_aarch64.whl", hash = "sha256:0a585d1d1fd84bfa47b75122a72891cfcbcc314c466cc2ed19aef4a3a1a84fda" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "blosc", marker = "(platform_machine != 'ARM64' and platform_machine != 'aarch64' and platform_machine != 'arm64' and extra == 'examples') or (sys_platform != 'win32' and extra == 'examples')", specifier = ">=1.11.1" },
+    { name = "coverage", marker = "extra == 'dev'" },
+    { name = "matplotlib", marker = "extra == 'examples'", specifier = ">=3.7.5" },
+    { name = "ml-dtypes", marker = "extra == 'dev'", specifier = ">=0.5.4" },
+    { name = "myst-parser", marker = "extra == 'docs'" },
+    { name = "nlopt", marker = "(python_full_version < '3.15' and platform_machine != 'ARM64' and platform_machine != 'aarch64' and platform_machine != 'arm64' and extra == 'examples') or (python_full_version < '3.15' and sys_platform != 'win32' and extra == 'examples')" },
+    { name = "numpy" },
+    { name = "nvidia-sphinx-theme", marker = "extra == 'docs'" },
+    { name = "nvtx", marker = "extra == 'dev'", specifier = ">=0.2.16" },
+    { name = "pillow", marker = "extra == 'examples'", specifier = ">=10.4.0" },
+    { name = "pre-commit", marker = "extra == 'docs'" },
+    { name = "psutil", marker = "extra == 'examples'", specifier = ">=7.1.0" },
+    { name = "pyglet", marker = "extra == 'examples'", specifier = ">=2.1.9" },
+    { name = "sphinx-copybutton", marker = "extra == 'docs'" },
+    { name = "torch", marker = "extra == 'torch-cu12'", specifier = ">=2.7.0" },
+    { name = "torch", marker = "extra == 'torch-cu13'", specifier = ">=2.9.0" },
+    { name = "usd-core", marker = "(platform_machine != 'ARM64' and platform_machine != 'aarch64' and platform_machine != 'arm64' and sys_platform == 'win32' and extra == 'benchmark') or (platform_machine != 'aarch64' and sys_platform == 'linux' and extra == 'benchmark') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'benchmark')", specifier = ">=25.5" },
+    { name = "usd-core", marker = "(platform_machine != 'ARM64' and platform_machine != 'aarch64' and platform_machine != 'arm64' and sys_platform == 'win32' and extra == 'examples') or (platform_machine != 'aarch64' and sys_platform == 'linux' and extra == 'examples') or (sys_platform != 'linux' and sys_platform != 'win32' and extra == 'examples')", specifier = ">=25.5" },
+    { name = "usd-exchange", marker = "python_full_version < '3.13' and platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'benchmark'", specifier = ">=2.2" },
+    { name = "usd-exchange", marker = "python_full_version < '3.13' and platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'examples'", specifier = ">=2.2" },
+    { name = "warp-lang", extras = ["docs"], marker = "extra == 'dev'" },
+    { name = "warp-lang", extras = ["examples"], marker = "extra == 'dev'" },
+    { name = "warp-lang", extras = ["examples"], marker = "extra == 'torch-cu12'" },
+    { name = "warp-lang", extras = ["examples"], marker = "extra == 'torch-cu13'" },
+]
+provides-extras = ["docs", "benchmark", "examples", "torch-cu12", "torch-cu13", "dev"]
 
 [[package]]
 name = "warp-nn"
 version = "0.4.1"
 source = { registry = "https://pypi.nvidia.com/" }
 dependencies = [
-    { name = "warp-lang" },
+    { name = "warp-lang", version = "1.20.0.dev20261114", source = { registry = "https://pypi.nvidia.com/" }, marker = "platform_machine == 'x86_64' or sys_platform == 'win32'" },
+    { name = "warp-lang", version = "1.20.0.dev20261114+fpgs.1", source = { url = "https://github.com/ooctipus/warp-nvidia/releases/download/fpgs-1.20.0.dev20261114.1/warp_lang-1.20.0.dev20261114%2Bfpgs.1-py3-none-manylinux_2_34_aarch64.whl" }, marker = "platform_machine != 'x86_64' and sys_platform != 'win32'" },
 ]
 wheels = [
     { url = "https://pypi.nvidia.com/warp-nn/warp_nn-0.4.1-py3-none-any.whl", hash = "sha256:5a598043603f9a7c30ee5f02d832ac3c2065b9621d5c57f3a2dd8b64bb3be387" },

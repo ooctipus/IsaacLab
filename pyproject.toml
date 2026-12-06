@@ -494,6 +494,11 @@ isaaclab = { path = "source/isaaclab", editable = true }
 "isaaclab-visualizers" = { path = "source/isaaclab_visualizers", editable = true }
 torch = { index = "pytorch-cu130" }
 torchvision = { index = "pytorch-cu130" }
+# Our Warp build (aarch64): the 1.20.0.dev20261114 nightly (37b3a9922) with graphs instantiated with node priorities,
+# released on the Warp fork (ooctipus/warp-nvidia, branch octi/graph-node-priority).
+"warp-lang" = [
+    { url = "https://github.com/ooctipus/warp-nvidia/releases/download/fpgs-1.20.0.dev20261114.1/warp_lang-1.20.0.dev20261114%2Bfpgs.1-py3-none-manylinux_2_34_aarch64.whl", marker = "platform_machine == 'aarch64'" },
+]
 
 [tool.uv.pip]
 index-strategy = "unsafe-best-match"
