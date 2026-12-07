@@ -58,8 +58,8 @@ class SmoothHeteroscedasticGaussianDistribution(HeteroscedasticGaussianDistribut
         lower, upper = self.log_std_range if self.std_type == "log" else self.std_range
         initial = math.log(self.init_std) if self.std_type == "log" else self.init_std
         raw_initial = math.tan(math.pi * ((initial - lower) / (upper - lower) - 0.5))
-        nn.init.zeros_(mlp[-2].weight[self.output_dim :])
-        nn.init.constant_(mlp[-2].bias[self.output_dim :], raw_initial)
+        nn.init.zeros_(mlp.output_layer.weight[self.output_dim :])
+        nn.init.constant_(mlp.output_layer.bias[self.output_dim :], raw_initial)
 
 
 @configclass
@@ -150,6 +150,11 @@ class SimBaNetwork(nn.Sequential):
             layers.append(nn.Unflatten(-1, output_dim))
         super().__init__(*layers)
         self._init_weights()
+
+    @property
+    def output_layer(self) -> nn.Linear:
+        """Expose the final linear layer for distributions that initialize a second head."""
+        return self[-2] if isinstance(self[-1], nn.Unflatten) else self[-1]
 
     def _init_weights(self) -> None:
         for module in self.modules():
