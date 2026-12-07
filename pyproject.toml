@@ -417,7 +417,8 @@ environments = [
 override-dependencies = [
     "numpy>=2",
     "mujoco~=3.17.0",
-    "mujoco-warp~=3.17.0",
+    # Backport upstream MJWarp #1998 to 3.17: stale equality velocities can poison resets.
+    "mujoco-warp @ git+https://github.com/ooctipus/mujoco_warp.git@7f02b3204af4a33d0f4b1d2c0ad85634b2f5cd33",
     "newton[sim] @ git+https://github.com/newton-physics/newton.git@7f0c13af6e4dd75253709c31dc65c0edcaf22b44",
     # Force the Newton-matched schemas over isaacsim's ==0.2.0 pin.
     "newton-usd-schemas>=0.5.0",
