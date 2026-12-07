@@ -26,14 +26,40 @@ import torch
 import torch.nn as nn
 from rsl_rl.models.mlp_model import MLPModel
 from rsl_rl.modules import MLP, EmpiricalNormalization, HiddenState
-from rsl_rl.modules.distribution import Distribution
+from rsl_rl.modules.distribution import Distribution, HeteroscedasticGaussianDistribution
 from rsl_rl.utils import resolve_callable, resolve_nn_activation, unpad_trajectories
 from tensordict import TensorDict
+from torch.distributions import Normal
 from torch.utils.checkpoint import checkpoint
 
 from isaaclab.utils.configclass import configclass
 
 from isaaclab_rl.rsl_rl import RslRlMLPModelCfg
+
+
+class SmoothHeteroscedasticGaussianDistribution(HeteroscedasticGaussianDistribution):
+    """Map a state-dependent standard deviation smoothly into the configured range."""
+
+    def __init__(
+        self, output_dim: int, init_std: float = 1.0, std_range: tuple[float, float] = (0.001, 2.0),
+        std_type: str = "log",
+    ) -> None:
+        if not 0 < std_range[0] < init_std < std_range[1] or not math.isfinite(std_range[1]):
+            raise ValueError("Smooth std requires 0 < min < initial < max < infinity.")
+        super().__init__(output_dim, init_std, std_range, std_type)
+
+    def update(self, mlp_output: torch.Tensor) -> None:
+        mean, raw_std = mlp_output.unbind(dim=-2)
+        lower, upper = self.log_std_range if self.std_type == "log" else self.std_range
+        scale = (lower + upper) / 2 + (upper - lower) / math.pi * torch.atan(raw_std)
+        self._distribution = Normal(mean, scale.exp() if self.std_type == "log" else scale)
+
+    def init_mlp_weights(self, mlp: nn.Module) -> None:
+        lower, upper = self.log_std_range if self.std_type == "log" else self.std_range
+        initial = math.log(self.init_std) if self.std_type == "log" else self.init_std
+        raw_initial = math.tan(math.pi * ((initial - lower) / (upper - lower) - 0.5))
+        nn.init.zeros_(mlp[-2].weight[self.output_dim :])
+        nn.init.constant_(mlp[-2].bias[self.output_dim :], raw_initial)
 
 
 @configclass
