@@ -43,6 +43,53 @@ from isaaclab_rl.entrypoints.backends import play_rlinf, train_rlinf
 from isaaclab_rl.entrypoints.simple_agents import create_random_action_policy, create_zero_action_policy
 
 
+@pytest.mark.kitless
+def test_rsl_wandb_heatmaps_upload_labeled_grids_on_logging_cadence(monkeypatch) -> None:
+    """Rank zero uploads actual labeled images without turning unknown cells into failures."""
+    import matplotlib.pyplot as plt
+    import wandb
+
+    from isaaclab_rl.entrypoints.backends.train_rsl_rl import _HeatmapLogger
+
+    heatmaps = mock.Mock(
+        return_value={
+            "Metrics/ResetSuccessRate": {
+                "values": torch.tensor([[0.5, torch.nan], [1.0, 0.0]]),
+                "x_labels": ("nut", "peg"),
+                "y_labels": ("pick", "near_goal"),
+            }
+        }
+    )
+    env = SimpleNamespace(unwrapped=SimpleNamespace(extras={"heatmap": heatmaps}))
+    base = SimpleNamespace(log=mock.Mock(), writer=object())
+    logger = _HeatmapLogger(base, env)
+    uploaded = mock.Mock()
+    figures = []
+    original_image = wandb.Image
+
+    def capture_image(figure):
+        figures.append(figure)
+        return original_image(figure)
+
+    monkeypatch.setattr(wandb, "Image", capture_image)
+    monkeypatch.setattr(wandb, "log", uploaded)
+    logger.log(it=1)
+    heatmaps.assert_not_called()
+    logger.log(it=250)
+    assert uploaded.call_args.kwargs == {"step": 250}
+    image = uploaded.call_args.args[0]["Metrics/ResetSuccessRate"]
+    assert isinstance(image, original_image)
+    axes = figures[0].axes[0]
+    assert [t.get_text() for t in axes.get_xticklabels()] == ["nut", "peg"]
+    assert [t.get_text() for t in axes.get_yticklabels()] == ["pick", "near_goal"]
+    assert [t.get_text() for t in axes.texts] == ["50%", "—", "100%", "0%"]
+    assert not plt.fignum_exists(figures[0].number)
+    base.writer = None
+    logger.log(it=500)
+    assert heatmaps.call_count == uploaded.call_count == 1
+    assert base.log.call_count == 3
+
+
 @pytest.mark.parametrize(
     ("statement", "unexpected_modules"),
     [

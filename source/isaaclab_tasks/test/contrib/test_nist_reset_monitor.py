@@ -5,12 +5,17 @@
 
 """NIST monitoring owns outcomes independently of native reset-state selection."""
 
+from types import SimpleNamespace
+
 import pytest
 import torch
 
 from isaaclab.envs.reset import ResetStateSampler, ResetStateSamplerCfg
+from isaaclab.managers import EventTermCfg
 
+from isaaclab_tasks.contrib.nist.mdp import variant_reset_accumulator
 from isaaclab_tasks.contrib.nist.utils.variant_sampling import BalancedVariantScoreCfg
+from isaaclab_tasks.utils.success_monitor import SuccessMonitor, SuccessMonitorCfg
 
 pytestmark = [pytest.mark.unit, pytest.mark.kitless]
 
@@ -52,3 +57,45 @@ def test_variant_score_preserves_joint_cell_balancing(beta_weight: float, floor:
     torch.testing.assert_close(current[1:], previous[1:])
     if beta_weight:
         assert not torch.allclose(sampler.probabilities.torch, expected)
+
+
+def test_reset_heatmaps_report_outcomes_without_changing_sampling() -> None:
+    """Unequal history lengths weight cell outcomes, untested cells stay unknown, and logging is read-only."""
+    env = SimpleNamespace(
+        num_envs=1,
+        device="cpu",
+        scene=SimpleNamespace(_articulations={}, _rigid_objects={}),
+        extras={},
+        termination_manager=SimpleNamespace(get_term_cfg=lambda _: SimpleNamespace(func=None)),
+    )
+    cfg = EventTermCfg(
+        func=variant_reset_accumulator,
+        mode="reset",
+        params={
+            "acceptance_conditions": {},
+            "reset_assets": [],
+            "state_table_size": 5,
+            "success_monitor_cfg": SuccessMonitorCfg(),
+            "sampling": ResetStateSamplerCfg(uniform_weight=1.0, scores=[]),
+            "report": True,
+        },
+    )
+    reset = variant_reset_accumulator(cfg, env)
+    reset.precollecting_phase = False
+    reset.state_tag_names = ["pick", "near_goal"]
+    reset.variant_names = ("nut", "peg")
+    reset._num_cells, reset._num_variants = 4, 2
+    reset.state_cell_indices = torch.tensor([0, 0, 1, 2, 3])
+    reset.success_monitor = SuccessMonitor(SuccessMonitorCfg(), 1, 5, "cpu")
+    reset.success_monitor.success_update(
+        torch.tensor([0, 0, 0, 1, 3, 3, 4]), torch.tensor([True, True, False, False, True, True, False])
+    )
+    reset._sampler = ResetStateSampler(cfg.params["sampling"], 1, 5, "cpu")
+    before = reset._sampler.probabilities.torch.clone()
+    reset(env, torch.empty(0, dtype=torch.long), **cfg.params)
+    grids = env.extras["heatmap"]()
+    success = grids["Metrics/ResetSuccessRate"]
+    assert success["x_labels"] == ("nut", "peg") and success["y_labels"] == ("pick", "near_goal")
+    torch.testing.assert_close(success["values"], torch.tensor([[0.5, torch.nan], [1.0, 0.0]]), equal_nan=True)
+    torch.testing.assert_close(grids["Metrics/ResetProbs"]["values"], torch.tensor([[0.4, 0.2], [0.2, 0.2]]))
+    torch.testing.assert_close(reset._sampler.probabilities.torch, before)
