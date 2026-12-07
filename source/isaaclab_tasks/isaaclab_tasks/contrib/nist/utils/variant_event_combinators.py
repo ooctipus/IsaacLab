@@ -122,6 +122,7 @@ class variant_reset_accumulator(ManagerTermBase):
 
         if report:
             env.extras.setdefault("log", {})["Metrics/success_rate"] = self.success_monitor.get_mean_success_rate()
+            env.extras["heatmap"] = self.get_heatmaps
 
         if env_ids.numel() > 0:
             if self._sampler is None:
@@ -146,6 +147,37 @@ class variant_reset_accumulator(ManagerTermBase):
                 "nist_reset_labels": tuple(self.state_tag_names),
                 "nist_asset_variants": self.variant_names,
             }
+
+    def get_heatmaps(self) -> dict:
+        """Report recent outcomes and actual reset probabilities by category and asset on logging cadence."""
+        successes = self.success_monitor.success_buf.sum(dim=1)
+        episodes = self.success_monitor.success_size.to(successes.dtype)
+        totals = successes.new_zeros(self._num_cells).scatter_add_(0, self.state_cell_indices, successes)
+        counts = episodes.new_zeros(self._num_cells).scatter_add_(0, self.state_cell_indices, episodes)
+        rates = totals / counts.clamp_min(1.0)
+        rates[counts == 0] = torch.nan
+        probabilities = self._sampler.probabilities.torch
+        cell_probabilities = probabilities.new_zeros(self._num_cells).scatter_add_(
+            0, self.state_cell_indices, probabilities
+        )
+        shape = (len(self.state_tag_names), self._num_variants)
+        return {
+            "Metrics/ResetSuccessRate": {
+                "values": rates.view(shape),
+                "x_labels": self.variant_names,
+                "y_labels": tuple(self.state_tag_names),
+                "color_label": "Success rate",
+                "vmax": 1.0,
+            },
+            "Metrics/ResetProbs": {
+                "values": cell_probabilities.view(shape),
+                "x_labels": self.variant_names,
+                "y_labels": tuple(self.state_tag_names),
+                "color_label": "Reset probability",
+                "value_format": ".2%",
+                "vmax": 1.0 / max(shape),
+            },
+        }
 
     def _precollect(self, env: ManagerBasedRLEnv, reset_term: EventTermCfg) -> None:
         variants = env.event_manager.get_term_cfg(self._variant_context_name).func
