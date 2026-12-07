@@ -345,7 +345,9 @@ VARIANT_ACCUMULATOR_RESET = EventTerm(
         "state_tag_term": "reset_strategies",
         "variant_context": "assembly_variants",
         "success_monitor_cfg": SuccessMonitorCfg(monitored_history_len=50),
-        "sampling": ResetStateSamplerCfg(history_length=1, scores=[BalancedVariantScoreCfg()], uniform_weight=0.0),
+        "sampling": ResetStateSamplerCfg(
+            history_length=1, scores=[BalancedVariantScoreCfg(floor=1e-3)], uniform_weight=0.0
+        ),
         "reset_term": SCENE_RESET,
         "report": True,
     },

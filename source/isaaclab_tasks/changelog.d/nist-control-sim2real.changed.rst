@@ -1,2 +1,2 @@
-* Added sim-to-real NIST meshes, board fixtures, and declared assembly symmetries to the original-control variant task,
-  preserving its training defaults, masses, and numeric success tolerances.
+* Added sim-to-real NIST meshes, board fixtures, and declared assembly symmetries to ``IsaacContrib-NIST-Franka``,
+  preserving the control's training defaults, masses, numeric success tolerances, and sampler epsilon of 1e-3.
