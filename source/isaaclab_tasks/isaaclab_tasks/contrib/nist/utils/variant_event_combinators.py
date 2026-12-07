@@ -18,6 +18,7 @@ from isaaclab.utils import instantiate
 
 from isaaclab_tasks.utils.success_monitor import SuccessMonitorCfg
 
+from ..mdp.variant_events import apply_variant_asset_properties
 from . import reset_state
 from .variant_sampling import BalancedVariantScoreCfg
 
@@ -241,6 +242,7 @@ class variant_reset_accumulator(ManagerTermBase):
         reset_state.set_reset_state(
             self._env, self.state_data[self.sampled_slots[env_ids]], env_ids, self.reset_assets, is_relative=True
         )
+        apply_variant_asset_properties(self._env, env_ids)
 
 
 class PreparedTermChoice(ManagerTermBase):
