@@ -118,17 +118,6 @@ class MPMSolverCfg(NewtonSolverCfg):
     """Velocity basis function, such as ``"Q1"``, ``"B2"``, or ``"B3"``."""
 
     # collision handling (applied by the Isaac Lab manager, not the Newton solver config)
-    collider_margins: dict[str, float] | None = None
-    """Collider margin [m] the particles see on the shapes of the bodies whose label matches a pattern.
-
-    Keys are regular expressions matched in full against a body's label (its prim path, for example
-    ``"/World/envs/env_.*/Robot/.*_ankle_roll_link"``), values are the margin by which the material stays clear
-    of that body's collision shapes. A pattern that matches no body is an error. Newton's implicit MPM otherwise
-    takes this thickness from the shapes' contact margin, which the rigid contact reads as well; a margin given
-    here reaches the particles only and leaves the rigid contact of those shapes as authored. ``None`` keeps the
-    shapes' own margin for both.
-    """
-
     project_outside_colliders: bool = False
     """Whether to hard-project particles out of collider interiors after each substep.
 
@@ -143,4 +132,16 @@ class MPMSolverCfg(NewtonSolverCfg):
 
     This is a manager-level stepping option and is intentionally **not** part of
     ``SolverImplicitMPM.Config``.
+    """
+
+    collider_margins: dict[str, float] | None = None
+    """Collider margin [m] the particles see on the shapes of the bodies whose label matches a pattern.
+
+    Keys are regular expressions matched in full against a body's label (its prim path, for example
+    ``"/World/envs/env_.*/Robot/.*_ankle_roll_link"``), values are the margin by which the material stays clear
+    of that body's collision shapes. A pattern that matches no body is an error. When several patterns match
+    one body, the one that comes last in the dictionary applies. Newton's implicit MPM otherwise takes this
+    thickness from the shapes' contact margin, which the rigid contact reads as well; a margin given here
+    reaches the particles only and leaves the rigid contact of those shapes as authored. ``None`` keeps the
+    shapes' own margin for both.
     """

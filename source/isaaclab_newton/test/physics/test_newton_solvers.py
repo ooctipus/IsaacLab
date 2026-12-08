@@ -45,7 +45,7 @@ from newton import ModelBuilder
 from newton.solvers import SolverImplicitMPM, SolverMuJoCo, SolverXPBD
 
 from isaaclab.sim import SimulationContext
-from isaaclab.test.utils import test_devices
+from isaaclab.test.utils import DeviceScope, test_devices
 
 
 def test_solver_kwargs_include_configured_options_and_newton_deterministic_mode():
@@ -460,9 +460,9 @@ def test_mpm_solver_accepts_convex_hull_colliders():
     assert isinstance(solver, SolverImplicitMPM)
 
 
-@pytest.mark.skipif(not wp.get_cuda_device_count(), reason="CUDA is unavailable")
-def test_mpm_collider_margins_reach_the_particles_only():
-    """A margin given for a body is the thickness the particles see; the shapes keep their authored margin."""
+@pytest.mark.parametrize("device", test_devices(DeviceScope.CUDA))
+def test_mpm_collider_margins_reach_the_particles_only(device):
+    """A margin given for a body is the thickness the particles see on that body; shapes keep their margin."""
     builder = ModelBuilder()
     register_builder_attributes(builder, MPMSolverCfg())
     mesh = newton.Mesh.create_box(1.0, 1.0, 0.05)
@@ -475,18 +475,23 @@ def test_mpm_collider_margins_reach_the_particles_only():
         radius=[0.02],
         custom_attributes=_MPM_PARTICLE_ATTRIBUTES,
     )
-    model = builder.finalize(device="cuda:0")
+    model = builder.finalize(device=device)
+    # distinct margins, so that a thickness tells which shape it came from
     authored = model.shape_margin.numpy().copy()
-    margin = float(authored[foot]) + 0.02
+    authored[foot], authored[shin] = 0.011, 0.013
+    model.shape_margin.assign(authored)
+    margin = 0.02
 
     solver_cfg = MPMSolverCfg(
         max_iterations=2, voxel_size=0.05, collider_margins={r"/World/envs/env_.*/Robot/foot": margin}
     )
     solver = MPMSolver(solver_cfg, model, wp.DeterministicMode.NOT_GUARANTEED).native
 
+    # the foot's collider has the given margin and the shin's its own; the foot's authored margin is gone
     thickness = solver._mpm_model.collider.material_thickness.numpy()
     assert np.isclose(thickness, margin).sum() == 1
-    assert np.isclose(thickness, authored[shin]).sum() >= 1
+    assert np.isclose(thickness, authored[shin]).sum() == 1
+    assert not np.isclose(thickness, authored[foot]).any()
     np.testing.assert_array_equal(model.shape_margin.numpy(), authored)
     with pytest.raises(ValueError, match="matches no body"):
         MPMSolver(

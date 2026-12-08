@@ -11,6 +11,7 @@ import re
 import warnings
 from typing import TYPE_CHECKING
 
+import numpy as np
 import warp as wp
 from newton import BodyFlags, Contacts, Control, Model, ModelBuilder, State, StateFlags
 from newton.solvers import SolverBase, SolverImplicitMPM
@@ -242,17 +243,20 @@ class MPMSolver(NewtonSolver):
             return self.solver_class(model, mpm_solver_config(self.cfg), temporary_store=TemporaryStore())
         # Implicit MPM copies each collider's thickness from the shape margins while it is constructed. The margins
         # meant for the particles are in place for that moment only, so the rigid contact keeps the authored ones.
-        authored = model.shape_margin.numpy().copy()
-        for_particles = authored.copy()
-        shape_body = model.shape_body.numpy()
+        body_margin = np.full(model.body_count, np.nan, dtype=np.float32)
         matched = set()
         for body, label in enumerate(model.body_label):
             for pattern, margin in self.cfg.collider_margins.items():
                 if re.fullmatch(pattern, label):
-                    for_particles[shape_body == body] = margin
+                    body_margin[body] = margin
                     matched.add(pattern)
         if unmatched := set(self.cfg.collider_margins) - matched:
             raise ValueError(f"MPMSolverCfg.collider_margins matches no body for: {sorted(unmatched)}.")
+        authored = model.shape_margin.numpy().copy()
+        shape_body = model.shape_body.numpy()
+        # shapes of the world have body -1 and keep their margin
+        requested = np.where(shape_body >= 0, body_margin[shape_body], np.nan)
+        for_particles = np.where(np.isnan(requested), authored, requested).astype(authored.dtype)
         model.shape_margin.assign(for_particles)
         try:
             return self.solver_class(model, mpm_solver_config(self.cfg), temporary_store=TemporaryStore())
