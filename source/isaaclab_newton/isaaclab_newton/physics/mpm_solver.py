@@ -238,7 +238,26 @@ class MPMSolver(NewtonSolver):
 
     def build(self, model: Model, mode: wp.DeterministicMode, env_template: str | None) -> SolverImplicitMPM:
         """Construct implicit MPM from the configuration authored on the active physics scene."""
-        return self.solver_class(model, mpm_solver_config(self.cfg), temporary_store=TemporaryStore())
+        if not self.cfg.collider_margins:
+            return self.solver_class(model, mpm_solver_config(self.cfg), temporary_store=TemporaryStore())
+        # Implicit MPM copies each collider's thickness from the shape margins while it is constructed. The margins
+        # meant for the particles are in place for that moment only, so the rigid contact keeps the authored ones.
+        authored = model.shape_margin.numpy().copy()
+        for_particles = authored.copy()
+        shape_body = model.shape_body.numpy()
+        matched = set()
+        for body, label in enumerate(model.body_label):
+            for pattern, margin in self.cfg.collider_margins.items():
+                if re.fullmatch(pattern, label):
+                    for_particles[shape_body == body] = margin
+                    matched.add(pattern)
+        if unmatched := set(self.cfg.collider_margins) - matched:
+            raise ValueError(f"MPMSolverCfg.collider_margins matches no body for: {sorted(unmatched)}.")
+        model.shape_margin.assign(for_particles)
+        try:
+            return self.solver_class(model, mpm_solver_config(self.cfg), temporary_store=TemporaryStore())
+        finally:
+            model.shape_margin.assign(authored)
 
     def applies_body_forces(self) -> bool:
         return False

@@ -460,6 +460,43 @@ def test_mpm_solver_accepts_convex_hull_colliders():
     assert isinstance(solver, SolverImplicitMPM)
 
 
+@pytest.mark.skipif(not wp.get_cuda_device_count(), reason="CUDA is unavailable")
+def test_mpm_collider_margins_reach_the_particles_only():
+    """A margin given for a body is the thickness the particles see; the shapes keep their authored margin."""
+    builder = ModelBuilder()
+    register_builder_attributes(builder, MPMSolverCfg())
+    mesh = newton.Mesh.create_box(1.0, 1.0, 0.05)
+    foot = builder.add_shape_mesh(builder.add_body(label="/World/envs/env_0/Robot/foot"), mesh=mesh)
+    shin = builder.add_shape_mesh(builder.add_body(label="/World/envs/env_0/Robot/shin"), mesh=mesh)
+    builder.add_particles(
+        pos=[(0.0, 0.0, 0.1)],
+        vel=[(0.0, 0.0, 0.0)],
+        mass=[0.01],
+        radius=[0.02],
+        custom_attributes=_MPM_PARTICLE_ATTRIBUTES,
+    )
+    model = builder.finalize(device="cuda:0")
+    authored = model.shape_margin.numpy().copy()
+    margin = float(authored[foot]) + 0.02
+
+    solver_cfg = MPMSolverCfg(
+        max_iterations=2, voxel_size=0.05, collider_margins={r"/World/envs/env_.*/Robot/foot": margin}
+    )
+    solver = MPMSolver(solver_cfg, model, wp.DeterministicMode.NOT_GUARANTEED).native
+
+    thickness = solver._mpm_model.collider.material_thickness.numpy()
+    assert np.isclose(thickness, margin).sum() == 1
+    assert np.isclose(thickness, authored[shin]).sum() >= 1
+    np.testing.assert_array_equal(model.shape_margin.numpy(), authored)
+    with pytest.raises(ValueError, match="matches no body"):
+        MPMSolver(
+            MPMSolverCfg(max_iterations=2, voxel_size=0.05, collider_margins={r".*/Sled": margin}),
+            model,
+            wp.DeterministicMode.NOT_GUARANTEED,
+        )
+    np.testing.assert_array_equal(model.shape_margin.numpy(), authored)
+
+
 @pytest.mark.parametrize("project_outside", [True, False])
 def test_mpm_step_projects_particles_out_of_colliders_only_when_configured(project_outside):
     calls = []
