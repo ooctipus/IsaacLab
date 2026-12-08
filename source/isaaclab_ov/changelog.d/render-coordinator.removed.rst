@@ -1,2 +1,2 @@
-* **Breaking:** Removed ``OVRTXRenderer.render_lidar``. Pass the lidar's render product path to
-  ``OVRTXRenderer.render_batch`` and ``OVRTXRenderer.read_output``, or capture through the render context.
+* **Breaking:** Removed ``OVRTXRenderer.render_lidar``. Capture lidars through their sensor, which
+  submits the shared engine and publishes only the environments whose sampling period is due.

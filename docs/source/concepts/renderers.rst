@@ -412,20 +412,19 @@ rendering, then read each camera's output. An empty sequence performs no renderi
 
 .. code-block:: python
 
-   sim_ctx.render_context.update_scene_state(sim_ctx.get_physics_step_count())
-   dt = sim_ctx.render_context.get_render_dt(renderer)
-   renderer.render_batch([first_path, second_path], dt)
+   sim_ctx.render_context.capture(
+       [(renderer, first_path), (renderer, second_path)], sim_ctx.get_physics_step_count()
+   )
    renderer.read_output(first_path, first_camera_data)
    renderer.read_output(second_path, second_camera_data)
 
-``dt`` is the simulated time [s] that the renderer's engine has not rendered yet. It advances the
-engine once for the batch, not once per camera.
-:meth:`~isaaclab.renderers.RenderContext.update_scene_state` publishes the current physics step to
-the render context. :meth:`~isaaclab.renderers.RenderContext.get_render_dt` then returns ``dt``, and
-returns zero when another capture already advanced the same engine at this simulated time. A call
-without ``dt`` captures at the current engine time.
+The context supplies absolute simulated time to the batch implementation. OVRTX groups requests by
+native engine, computes its unconsumed interval, and submits each engine once. Camera and lidar
+publication stays with the sensor: a lidar copies only the environment rows whose sampling period
+is due. A new explicit capture at the same simulation time still renders cameras after scene edits
+or resets; it does not advance the engine clock again.
 
-:meth:`~isaaclab.renderers.BaseRenderer.render` accepts a single capture path and the same ``dt``.
+:meth:`~isaaclab.renderers.BaseRenderer.render` accepts a single capture path.
 The default ``render_batch()`` implementation calls ``render()`` for each entry. OVRTX steps all
 registered render products together and keeps the frames of the requested cameras. ``read_output()``
 then copies the frame of a camera into its output buffers.
@@ -433,14 +432,14 @@ then copies the frame of a camera into its output buffers.
 With eager sensor updates (``scene.cfg.lazy_sensor_update=False``), ``scene.update()`` advances
 sensor clocks in scene order and collects batch-capable sensors. After the loop, the camera
 batch implementation prepares the remaining due captures for submission.
-:meth:`~isaaclab.renderers.RenderContext.capture` groups these requests by renderer
-instance, renders each group, and reads its outputs. The context does not retain a pending-camera
-queue. Each camera retains its own update period and reset state.
+:meth:`~isaaclab.renderers.RenderContext.capture` dispatches the prepared requests to their
+batch implementation, then each sensor publishes its due outputs. The context does not retain a
+pending-camera queue. Each camera retains its own update period and reset state.
 
 Rendered sensors of any type share this batch through
 :meth:`~isaaclab.renderers.RenderContext.capture_sensors`. An OVRTX lidar joins it with its render
-product path. Every camera writes its pose before the context steps the renderer, so one step renders
-that renderer's cameras and scans the lidars. The sensors do not step the renderer themselves.
+product path. Every requested sensor writes its pose before submission, so one engine step renders
+its cameras and scans the lidars. The sensors do not step the renderer themselves.
 
 With lazy sensor updates, reading a camera's ``data`` refreshes only that camera's sensor buffers
 and capture timestamps. It does not refresh peer camera sensors sharing the renderer.
@@ -486,12 +485,12 @@ the supplied path and reject an occupied path before allocating resources. The p
 until cleanup, including when the backend changes its native tile layout. Camera sensors supply
 a unique path for each registration, even when multiple sensors observe the same camera prim.
 
-Accept the ``dt`` argument in ``render(render_data, dt)`` and ``render_batch(render_data, dt)``.
-The render context always passes it, so this change has no transition period. ``dt`` is the
-simulated time [s] to advance before the capture. A renderer with a scene clock returns its last
-accepted submission time from :attr:`~isaaclab.renderers.BaseRenderer.render_time`, the same value
-for every renderer sharing an engine. A renderer without a clock keeps the default ``None`` and
-ignores ``dt``.
+Existing ``render(render_data)`` and ``render_batch(render_data)`` implementations remain valid.
+A backend with a shared temporal engine implements ``_render_batch_impl(requests, time)``:
+requests identify each renderer and capture path, and time is absolute simulation time in seconds.
+The backend groups requests by engine and owns its accepted submission clock. Stateless renderers
+use the default batch implementation. Direct OVRTX ``render`` and ``render_batch`` calls retain an
+optional explicit ``dt``; omitting it captures at the current engine time.
 
 .. note::
 

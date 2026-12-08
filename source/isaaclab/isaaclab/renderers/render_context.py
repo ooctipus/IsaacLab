@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 import logging
-import math
 import warnings
 from collections.abc import Callable, Sequence
 from typing import Any, Protocol
@@ -64,15 +63,15 @@ class RenderedSensor(Protocol):
     :meth:`RenderContext.capture_sensors` captures these sensors together, whatever their type.
     """
 
-    def _prepare_capture(self) -> tuple[BaseRenderer, str, Any] | None:
+    def _prepare_capture(self) -> tuple[BaseRenderer, str] | None:
         """Write the sensor's pose and return its request for :meth:`RenderContext.capture`.
 
         Returns:
-            The renderer, the capture data path, and the output sensor data. None when no environment is due.
+            The renderer and capture path. None when no environment is due.
         """
 
     def _finish_capture(self) -> None:
-        """Process the output that the capture published."""
+        """Publish the due observations and apply sensor-specific processing."""
 
 
 class RenderContext:
@@ -339,7 +338,7 @@ class RenderContext:
         """Refresh scene state through SDP's producer versions and record its simulated time.
 
         Producer versions also cover geometry writes between physics steps. The simulated time is the physics
-        steps times the physics time step. Capture calls pass the remaining interval explicitly to renderers.
+        steps times the physics time step. Capture calls pass absolute time to each batch implementation.
         """
         if self._physics_dt is not None:
             self.time = physics_step_count * self._physics_dt()
@@ -347,47 +346,20 @@ class RenderContext:
             renderer.update_transforms()
             renderer.update_geometries()
 
-    def get_render_dt(self, renderer: BaseRenderer) -> float:
-        """Return simulated seconds not yet submitted to this renderer's shared engine.
+    def capture(self, requests: Sequence[tuple[BaseRenderer, str]], physics_step_count: int) -> None:
+        """Submit prepared sensors together; each sensor publishes its own due observations afterward.
 
-        Query immediately before each capture: another camera or lidar may already have advanced
-        the same engine. A renderer without a scene clock receives zero.
-        """
-        render_time = renderer.render_time
-        if render_time is None:
-            return 0.0
-        dt = self.time - render_time
-        # Adding the previous interval can land one float either side of the target time, and a direct capture
-        # can advance the engine past it. Submit neither the rounding residual nor a negative interval.
-        return 0.0 if dt <= math.ulp(self.time) else dt
-
-    def capture(self, requests: Sequence[tuple[BaseRenderer, str, Any]], physics_step_count: int) -> None:
-        """Capture prepared sensors in batches grouped by renderer instance.
-
-        Sensors capture through this method instead of stepping a renderer themselves. It publishes the
-        scene state, submits each renderer's requests with the simulated time its engine has not rendered
-        yet, and then reads every output. Sensor poses must be updated before this call. Requests are used
-        only for this submission; the context does not retain sensors or manage sensor timing.
-
-        Args:
-            requests: Tuples of renderer, capture data path, and output sensor data. A path is a camera's,
-                or another sensor's that the renderer captures, such as a lidar's.
-                An empty sequence performs no work.
-            physics_step_count: Current physics step for shared scene synchronization.
+        The batch implementation groups requests by their native engine. Every request's pose must
+        already be written. Repeated captures at one physics time remain valid after scene edits or resets.
         """
         if not requests:
             return
-
         self.update_scene_state(physics_step_count)
-
-        groups: dict[int, tuple[BaseRenderer, list[tuple[str, Any]]]] = {}
-        for renderer, render_data, sensor_data in requests:
-            groups.setdefault(id(renderer), (renderer, []))[1].append((render_data, sensor_data))
-
-        for renderer, sensors in groups.values():
-            renderer.render_batch([render_data for render_data, _ in sensors], dt=self.get_render_dt(renderer))
-            for render_data, sensor_data in sensors:
-                renderer.read_output(render_data, sensor_data)
+        groups = {}
+        for renderer, path in requests:
+            groups.setdefault(renderer._render_batch_impl, []).append((renderer, path))
+        for capture, batch in groups.items():
+            capture(batch, self.time)
 
     @staticmethod
     def capture_sensors(sensors: Sequence[RenderedSensor]) -> None:
@@ -421,7 +393,8 @@ class RenderContext:
             DeprecationWarning,
             stacklevel=2,
         )
-        self.capture([(renderer, render_data, camera_data)], physics_step_count)
+        self.capture([(renderer, render_data)], physics_step_count)
+        renderer.read_output(render_data, camera_data)
 
     def render_into_cameras(
         self,
@@ -434,7 +407,9 @@ class RenderContext:
             DeprecationWarning,
             stacklevel=2,
         )
-        self.capture(requests, physics_step_count)
+        self.capture([(renderer, path) for renderer, path, _ in requests], physics_step_count)
+        for renderer, path, data in requests:
+            renderer.read_output(path, data)
 
     def reset_stage_prepare_flag(self) -> None:
         """Allow :meth:`ensure_prepare_stage` to run ``prepare_stage`` again (e.g. a new USD stage)."""

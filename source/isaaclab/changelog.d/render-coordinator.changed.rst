@@ -1,2 +1,2 @@
-* Changed the eager camera batch update to :meth:`~isaaclab.renderers.RenderContext.capture_sensors`.
-* Renamed the ``camera_data`` argument of :meth:`~isaaclab.renderers.BaseRenderer.read_output` to ``sensor_data``.
+* Changed eager rendered-sensor updates to prepare all due poses, submit shared captures, and then
+  publish each sensor's observations. Camera tensor processors run after image readback.

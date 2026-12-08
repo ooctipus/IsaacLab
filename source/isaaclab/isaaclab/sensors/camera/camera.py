@@ -780,20 +780,20 @@ class Camera(SensorBase):
             return
         self._prepare_camera(env_mask)
 
-        self._sim.render_context.capture(
-            [(self._renderer, self._render_data, self._data)], self._sim.get_physics_step_count()
-        )
+        self._sim.render_context.capture([(self._renderer, self._render_data)], self._sim.get_physics_step_count())
+        self._renderer.read_output(self._render_data, self._data)
         self._apply_tensor_processors(env_mask)
 
-    def _prepare_capture(self) -> tuple[BaseRenderer, str, CameraData] | None:
+    def _prepare_capture(self) -> tuple[BaseRenderer, str] | None:
         """Write the pose of the due environments and return the capture request, or None when none is due."""
         if not self._env_mask_has_any(self._is_outdated):
             return None
         self._prepare_camera(self._is_outdated)
-        return self._renderer, self._render_data, self._data
+        return self._renderer, self._render_data
 
     def _finish_capture(self) -> None:
-        """Process the images that the capture published."""
+        """Publish the captured image, then process the due environments."""
+        self._renderer.read_output(self._render_data, self._data)
         self._apply_tensor_processors(self._is_outdated)
 
     # Rendered sensors of any type share this batch update, so one step of a renderer serves all of them.

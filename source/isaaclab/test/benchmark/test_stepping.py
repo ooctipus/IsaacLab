@@ -104,11 +104,11 @@ def test_profile_renderers_wraps_each_renderer(monkeypatch, capsys):
     second_render = Mock(side_effect=ValueError("render failed"))
 
     class Renderer:
-        def render_batch(self, render_data, dt=0.0):
-            second_render(render_data, dt)
+        def _render_batch_impl(self, render_data, time=0.0):
+            second_render(render_data, time)
 
-    first, second = SimpleNamespace(render_batch=Mock()), Renderer()
-    originals = [first.render_batch, second.render_batch]
+    first, second = SimpleNamespace(_render_batch_impl=Mock()), Renderer()
+    originals = [first._render_batch_impl, second._render_batch_impl]
     context = SimpleNamespace(_renderer_entries=[(None, first), (None, second)])
     synchronize = Mock()
     monkeypatch.setattr(wp, "synchronize", synchronize)
@@ -117,28 +117,28 @@ def test_profile_renderers_wraps_each_renderer(monkeypatch, capsys):
     with pytest.raises(ValueError, match="render failed"):
         with profile_renderers(context, timings=timings) as collected:
             assert collected is timings
-            first.render_batch(["first"], dt=0.125)
-            second.render_batch(["second"], 0.0)
+            first._render_batch_impl(["first"], time=0.125)
+            second._render_batch_impl(["second"], 0.0)
 
-    originals[0].assert_called_once_with(["first"], dt=0.125)
+    originals[0].assert_called_once_with(["first"], time=0.125)
     second_render.assert_called_once_with(["second"], 0.0)
     assert synchronize.call_count == 4
     assert len(timings) == 2
     assert all(scope == RENDER_PROFILE_SCOPE and elapsed >= 0.0 for scope, elapsed in timings)
     assert RENDER_PROFILE_SCOPE not in capsys.readouterr().out
-    assert [first.render_batch, second.render_batch] == originals
-    assert "render_batch" not in vars(second)
+    assert [first._render_batch_impl, second._render_batch_impl] == originals
+    assert "_render_batch_impl" not in vars(second)
 
     second_render.side_effect = None
-    first.render_batch(["unprofiled"])
+    first._render_batch_impl(["unprofiled"])
     for enabled in (True, False):
         with profile_renderers(context, active=enabled) as later_timings:
-            first.render_batch(["first"], dt=0.125)
-            second.render_batch(["second"], 0.0)
+            first._render_batch_impl(["first"], time=0.125)
+            second._render_batch_impl(["second"], 0.0)
         assert len(later_timings) == 2 * int(enabled)
         assert len(timings) == 2
-        assert [first.render_batch, second.render_batch] == originals
-        assert "render_batch" not in vars(second)
+        assert [first._render_batch_impl, second._render_batch_impl] == originals
+        assert "_render_batch_impl" not in vars(second)
     assert synchronize.call_count == 8
 
 

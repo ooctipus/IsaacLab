@@ -64,26 +64,27 @@ def profile_renderers(
     scope_timings = {RENDER_PROFILE_SCOPE: _ProfileScopeTimings(RENDER_PROFILE_SCOPE, timings)}
     missing = object()
     originals = []
+    wrappers = {}
     try:
         for _, renderer in render_context._renderer_entries:
-            render = renderer.render_batch
-            original = vars(renderer).get("render_batch", missing)
+            render = renderer._render_batch_impl
+            original = vars(renderer).get("_render_batch_impl", missing)
 
             @wraps(render)
             def timed_render(render_data: Any, *args, _render=render, **kwargs) -> None:
                 with wp.ScopedTimer(RENDER_PROFILE_SCOPE, dict=scope_timings, print=False, synchronize=True):
                     return _render(render_data, *args, **kwargs)
 
-            renderer.render_batch = timed_render
+            renderer._render_batch_impl = wrappers.setdefault(render, timed_render)
             originals.append((renderer, original))
 
         yield timings
     finally:
         for renderer, original in reversed(originals):
             if original is missing:
-                del renderer.render_batch
+                del renderer._render_batch_impl
             else:
-                renderer.render_batch = original
+                renderer._render_batch_impl = original
 
 
 @contextmanager

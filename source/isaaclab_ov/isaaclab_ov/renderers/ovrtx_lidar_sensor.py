@@ -29,6 +29,7 @@ from isaaclab.sim.utils.prims import clone, get_current_stage
 from isaaclab.sim.views import FrameView
 from isaaclab.utils import math as math_utils
 from isaaclab.utils.warp import ProxyArray
+from isaaclab.utils.warp.memory import make_masked_copy
 
 if TYPE_CHECKING:
     from isaaclab.renderers import BaseRenderer
@@ -300,7 +301,7 @@ class OVRTXLidar(SensorBase):
             self._parent_view.close()
             self._parent_view = None
 
-    def _prepare_capture(self) -> tuple[BaseRenderer, str, LidarData] | None:
+    def _prepare_capture(self) -> tuple[BaseRenderer, str] | None:
         """Return the capture request of every tile when any environment is due. A tiled product cannot render one tile.
 
         A forced capture still publishes when the sampling period has not expired. ``update`` marks
@@ -309,16 +310,28 @@ class OVRTXLidar(SensorBase):
         """
         if self.cfg.update_period > 0.0 and not self._force_capture and not bool(self._is_outdated.numpy().any()):
             return None
-        return self._renderer, self._render_data.render_product_path, self._data
+        return self._renderer, self._render_data.render_product_path
 
     def _finish_capture(self) -> None:
-        """The capture published the scan; a lidar has nothing to process after it."""
+        """Publish the latest scan only for environments whose sampling period is due."""
+        env_mask = self._ALL_ENV_MASK if self._force_capture else self._is_outdated
+        for name in ("points", "intensity", "valid"):
+            source = getattr(self._render_data.scan, name).warp
+            target = getattr(self._data, name).warp
+            wp.launch(
+                make_masked_copy(target.dtype, target.ndim),
+                dim=target.shape,
+                inputs=[source, env_mask, None],
+                outputs=[target],
+                device=self._device,
+            )
 
     def _update_buffers_impl(self, env_mask: wp.array):
         """Capture this lidar alone through the render context, which steps the engine if simulated time advanced."""
         request = self._prepare_capture()
         if request is not None:
             self._sim.render_context.capture([request], self._sim.get_physics_step_count())
+            self._finish_capture()
 
     # Rendered sensors of any type share this batch update, so one step of the engine serves all of them.
     _update_buffers_batch_impl = staticmethod(RenderContext.capture_sensors)

@@ -226,6 +226,7 @@ def test_tiled_lidar_returns_are_local_to_each_environment():
         spherical = replace(lidar, prim_path="{ENV_REGEX_NS}/Spherical", elements_coords_type="SPHERICAL")
         world = replace(lidar, prim_path="{ENV_REGEX_NS}/WorldLidar", output_frame_of_reference="WORLD")
         world_spherical = replace(world, prim_path="{ENV_REGEX_NS}/WorldSpherical", elements_coords_type="SPHERICAL")
+        periodic = replace(lidar, prim_path="{ENV_REGEX_NS}/Periodic", update_period=10.0)
 
     with sim_utils.build_simulation_context(sim_cfg=sim_utils.SimulationCfg(physics=OvPhysxCfg())) as sim:
         scene = instantiate(SceneCfg(num_envs=2, env_spacing=8.0))
@@ -260,6 +261,21 @@ def test_tiled_lidar_returns_are_local_to_each_environment():
         assert lidar.data.valid.torch[1].all()
         torch.testing.assert_close(lidar.data.points.torch[1], kept)
 
+        # After a reset of environment 0, the periodic lidar captures again but writes only that
+        # environment. Environment 1 is not due and keeps its scan although its target moved.
+        periodic = scene["periodic"]
+        periodic_kept = periodic.data.points.torch[1].clone()
+        periodic.reset(env_ids=[0])
+        target = scene["target"]
+        pose = target.data.root_link_pose_w.torch.clone()
+        pose[1, :3] += pose.new_tensor([0.3, 0.3, -0.3])
+        target.write_root_pose_to_sim_index(root_pose=pose)
+        sim.step()
+        scene.update(sim.get_physics_dt())
+        assert not torch.allclose(lidar.data.points.torch[1], kept, atol=1e-3)
+        assert periodic.data.valid.torch[0].all()
+        torch.testing.assert_close(periodic.data.points.torch[1], periodic_kept)
+
 
 @pytest.mark.integration
 @pytest.mark.rendering
@@ -276,6 +292,9 @@ def test_camera_and_lidars_on_one_engine_advance_its_clock_by_physics_time(monke
     from isaaclab.scene import InteractiveSceneCfg
     from isaaclab.sensors import CameraCfg
     from isaaclab.utils import configclass, instantiate, replace
+
+    if not lazy:
+        monkeypatch.setenv("ISAAC_LAB_SHARE_OVSTAGE", "1")
 
     steps = []
     native_step_async = ovrtx.Renderer.step_async
@@ -310,7 +329,7 @@ def test_camera_and_lidars_on_one_engine_advance_its_clock_by_physics_time(monke
             offset=OVRTXLidarCfg.OffsetCfg(pos=(0.2, 0.1, 3.0), rot=(0.0, 0.0, 0.5, math.sqrt(0.75))),
         )
         other_lidar = replace(lidar, prim_path="{ENV_REGEX_NS}/OtherLidar")
-        # The lidars' renderer settings, so the camera renders on their engine.
+        # Eager capture also batches different renderer configurations on one shared stage.
         camera = CameraCfg(
             prim_path="{ENV_REGEX_NS}/Camera",
             height=16,
@@ -318,7 +337,7 @@ def test_camera_and_lidars_on_one_engine_advance_its_clock_by_physics_time(monke
             data_types=["rgb"],
             spawn=sim_utils.PinholeCameraCfg(clipping_range=(0.1, 20.0)),
             offset=CameraCfg.OffsetCfg(pos=(0.0, 0.0, 6.0), rot=(0.0, 0.0, 0.0, 1.0), convention="opengl"),
-            renderer_cfg=lidar.renderer_cfg,
+            renderer_cfg=lidar.renderer_cfg if lazy else replace(lidar.renderer_cfg, enable_shadows=True),
         )
 
     with sim_utils.build_simulation_context(sim_cfg=sim_utils.SimulationCfg(physics=OvPhysxCfg())) as sim:
@@ -327,6 +346,9 @@ def test_camera_and_lidars_on_one_engine_advance_its_clock_by_physics_time(monke
         sim.reset()
         camera, lidars = scene["camera"], (scene["lidar"], scene["other_lidar"])
         assert camera._renderer.backend is lidars[0]._renderer.backend is lidars[1]._renderer.backend
+        if not lazy:
+            assert camera._renderer is not lidars[0]._renderer
+        steps.clear()
         dt = sim.get_physics_dt()
         orders = [(camera, *lidars), (lidars[1], camera, lidars[0]), (*lidars, camera)]
         advances = (1, 3, 1)
@@ -339,6 +361,8 @@ def test_camera_and_lidars_on_one_engine_advance_its_clock_by_physics_time(monke
             for lidar in lidars:
                 assert lidar.data.valid.torch.all()
 
+        if not lazy:
+            assert len(steps) == sum(advances)
         timed = [(delta, products) for delta, products in steps if delta > 0.0]
         expected_intervals = [count * dt for count in advances] if lazy else [dt] * sum(advances)
         assert [delta for delta, _ in timed] == pytest.approx(expected_intervals)
