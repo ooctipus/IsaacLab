@@ -493,13 +493,22 @@ def test_mpm_collider_margins_reach_the_particles_only(device):
     assert np.isclose(thickness, authored[shin]).sum() == 1
     assert not np.isclose(thickness, authored[foot]).any()
     np.testing.assert_array_equal(model.shape_margin.numpy(), authored)
-    with pytest.raises(ValueError, match="matches no body"):
+    with pytest.raises(ValueError, match="Not all regular expressions are matched"):
         MPMSolver(
             MPMSolverCfg(max_iterations=2, voxel_size=0.05, collider_margins={r".*/Sled": margin}),
             model,
             wp.DeterministicMode.NOT_GUARANTEED,
         )
     np.testing.assert_array_equal(model.shape_margin.numpy(), authored)
+    for invalid in (-1.0, float("nan"), float("inf")):
+        with pytest.raises(ValueError, match="finite non-negative"):
+            MPMSolver(MPMSolverCfg(collider_margins={".*": invalid}), model, wp.DeterministicMode.NOT_GUARANTEED)
+    with pytest.raises(ValueError, match="Multiple matches"):
+        MPMSolver(
+            MPMSolverCfg(collider_margins={".*": margin, ".*/foot": margin}),
+            model,
+            wp.DeterministicMode.NOT_GUARANTEED,
+        )
 
 
 @pytest.mark.parametrize("project_outside", [True, False])

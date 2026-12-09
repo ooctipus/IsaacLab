@@ -18,6 +18,8 @@ from newton.solvers import SolverBase, SolverImplicitMPM
 from warp.fem import TemporaryStore
 
 from isaaclab.sim import SimulationContext
+from isaaclab.utils import validate
+from isaaclab.utils.string import resolve_matching_names_values
 
 from .mpm_solver_cfg import MPMSolverCfg
 from .newton_solver import NewtonSolver
@@ -243,15 +245,10 @@ class MPMSolver(NewtonSolver):
             return self.solver_class(model, mpm_solver_config(self.cfg), temporary_store=TemporaryStore())
         # Implicit MPM copies each collider's thickness from the shape margins while it is constructed. The margins
         # meant for the particles are in place for that moment only, so the rigid contact keeps the authored ones.
+        validate(self.cfg)
+        body_ids, _, margins = resolve_matching_names_values(self.cfg.collider_margins, model.body_label)
         body_margin = np.full(model.body_count, np.nan, dtype=np.float32)
-        matched = set()
-        for body, label in enumerate(model.body_label):
-            for pattern, margin in self.cfg.collider_margins.items():
-                if re.fullmatch(pattern, label):
-                    body_margin[body] = margin
-                    matched.add(pattern)
-        if unmatched := set(self.cfg.collider_margins) - matched:
-            raise ValueError(f"MPMSolverCfg.collider_margins matches no body for: {sorted(unmatched)}.")
+        body_margin[body_ids] = margins
         authored = model.shape_margin.numpy().copy()
         shape_body = model.shape_body.numpy()
         # shapes of the world have body -1 and keep their margin

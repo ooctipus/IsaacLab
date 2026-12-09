@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Literal
 
 from isaaclab.utils import configclass
@@ -139,9 +140,17 @@ class MPMSolverCfg(NewtonSolverCfg):
 
     Keys are regular expressions matched in full against a body's label (its prim path, for example
     ``"/World/envs/env_.*/Robot/.*_ankle_roll_link"``), values are the margin by which the material stays clear
-    of that body's collision shapes. A pattern that matches no body is an error. When several patterns match
-    one body, the one that comes last in the dictionary applies. Newton's implicit MPM otherwise takes this
+    of that body's collision shapes. Each margin must be finite and non-negative. Patterns must match at least one
+    body and must not overlap. Newton's implicit MPM otherwise takes this
     thickness from the shapes' contact margin, which the rigid contact reads as well; a margin given here
     reaches the particles only and leaves the rigid contact of those shapes as authored. ``None`` keeps the
     shapes' own margin for both.
     """
+
+    def validate_config(self) -> None:
+        if self.collider_margins is not None:
+            for pattern, margin in self.collider_margins.items():
+                if not math.isfinite(margin) or margin < 0:
+                    raise ValueError(
+                        f"Invalid collider margin for {pattern!r}: {margin}; expected a finite non-negative value."
+                    )
