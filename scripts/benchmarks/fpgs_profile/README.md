@@ -34,6 +34,10 @@ auxiliary graphs are excluded. Times sum the physics launches in each environmen
 step. Missing launches invalidate the result. No Nsight capture, SQLite export,
 separate throughput window or repeated setup is needed.
 
+The protocol's `seed` (default 0) seeds torch and the environment. Arms whose
+trajectories differ (a change of law) are timed over several seeds, one run a
+seed an arm, rather than by repeating one trajectory.
+
 An explicit `--baseline /path/to/prior/full21/summary.json` screens against saved
 event measurements. Hardware/driver, runtime packages, Lab code, recipes, runner
 and protocol must match; changes to Newton are allowed. Different initial states

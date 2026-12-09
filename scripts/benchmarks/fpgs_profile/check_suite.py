@@ -28,8 +28,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 LAB = HERE.parents[2]
 PRESETS = {
-    "smoke": {"worlds": 16384, "warmup": 8, "steps": 64, "blocks": 1},
-    "perf": {"worlds": 16384, "warmup": 200, "steps": 64, "blocks": 3},
+    "smoke": {"worlds": 16384, "warmup": 8, "steps": 64, "blocks": 1, "seed": 0},
+    "perf": {"worlds": 16384, "warmup": 200, "steps": 64, "blocks": 3, "seed": 0},
 }
 
 
@@ -243,7 +243,7 @@ def worker(job_path):
         if protocol["worlds"] != 16384:
             raise ValueError("The 21-scene check requires 16,384 worlds")
         worlds = scene.get("worlds", protocol["worlds"])
-        torch.manual_seed(0)
+        torch.manual_seed(protocol["seed"])
         # "feather_pgs" applies the scene's FeatherPGS recipe; another preset (e.g. "newton_mjwarp", the reference)
         # runs the task's own preset as upstream declares it, without the recipe.
         physics = job.get("physics", "feather_pgs")
@@ -272,7 +272,7 @@ def worker(job_path):
             def make_env():
                 return harness.gym.make(scene["task"], cfg=cfg)
 
-        cfg.seed = 0
+        cfg.seed = protocol["seed"]
         policy = None
         if "policy" in scene:
             checkpoint = retrieve_file_path(scene["policy"].format(ISAACLAB_NUCLEUS_DIR=ISAACLAB_NUCLEUS_DIR))

@@ -91,6 +91,7 @@ class TestSuiteScale(unittest.TestCase):
         for name, protocol in PRESETS.items():
             with self.subTest(mode=name):
                 self.assertEqual(protocol["worlds"], 16384)
+                self.assertEqual(protocol["seed"], 0)
 
 
 class TestSceneActions(unittest.TestCase):
