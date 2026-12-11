@@ -437,70 +437,33 @@
             || (a[at] === b[at + 1] && a[at + 1] === b[at] && a.slice(at + 2) === b.slice(at + 2));
     };
 
-    // Whether ``term`` matches a word of ``text``, or the start of one, with one letter off.
-    const hasTypo = (term, text) => text.split(/[^a-z0-9]+/).some((word) => {
-        for (let length = term.length - 1; length <= Math.min(term.length + 1, word.length); length += 1) {
-            if (withinOneEdit(term, word.slice(0, length))) {
-                return true;
-            }
-        }
-        return false;
-    });
-
-    const score = (query, {text = "", value = "", description = ""}) => {
-        const terms = words(query);
-        const fields = [[text.toLowerCase(), 2], [description.toLowerCase(), 1]];
-        let total = 0;
-        for (const term of terms) {
-            let best = 0;
-            for (const [field, weight] of fields) {
-                if (field.includes(term)) {
-                    const atWordStart = field.split(/[^a-z0-9]+/).some((word) => word.startsWith(term));
-                    best = Math.max(best, weight * (atWordStart ? 3 : 2));
-                }
-            }
-            if (!best && value.toLowerCase().includes(term)) {
-                best = 2;
-            }
-            if (!best && term.length >= TYPO_MIN_LENGTH) {
-                best = Math.max(0, ...fields.filter(([field]) => hasTypo(term, field)).map(([, weight]) => weight));
-            }
-            if (!best) {
-                return 0;
-            }
-            total += best;
-        }
-        if (terms.length && [text, value].some((name) => words(name).join(" ") === terms.join(" "))) {
-            total += 6 * terms.length;
-        }
-        return total;
-    };
-
-    const search = (list, query) => {
-        if (!words(query).length) {
-            return list;
-        }
-        const scored = list.map((entry) => ({entry, score: score(query, entry)})).filter((item) => item.score > 0);
-        const groupBest = new Map();
-        for (const {entry, score: value} of scored) {
-            groupBest.set(entry.group, Math.max(groupBest.get(entry.group) || 0, value));
-        }
-        const groups = [...groupBest.keys()];
-        return scored
-            .sort((a, b) => groupBest.get(b.entry.group) - groupBest.get(a.entry.group)
-                || groups.indexOf(a.entry.group) - groups.indexOf(b.entry.group)
-                || b.score - a.score
-                || a.entry.index - b.entry.index)
-            .map((item) => item.entry);
+    // Whether every word of ``query`` is in the task's name, physics, renderer or RL values; a word of four letters or
+    // more may instead be one letter off the start of one of their words. The task browser and the --task box share it.
+    const matchesTask = (task, query) => {
+        const values = [
+            task.task,
+            ...(task.physics.length ? task.physics : ["Default"]),
+            ...(task.renderer.length ? task.renderer : ["Default"]),
+            ...(task.rl.length ? task.rl : ["Not supported"]),
+        ].map((value) => value.toLowerCase());
+        const valueWords = values.flatMap((value) => value.split(/[^a-z0-9]+/));
+        return words(query).every((term) => values.some((value) => value.includes(term))
+            || (term.length >= TYPO_MIN_LENGTH && valueWords.some((word) => [-1, 0, 1]
+                .some((offset) => withinOneEdit(term, word.slice(0, term.length + offset))))));
     };
 
     const taskDetail = (task) => [task.rl.join(", ") || "No RL", task.physics.join(", ")].filter(Boolean).join(" · ");
 
-    const taskEntries = () => [...taskCategory.options]
-        .filter((categoryOption) => categoryOption.value !== "all")
-        .flatMap((categoryOption) => tasksForScope().filter((task) => categoryFor(task.task) === categoryOption.value)
-            .map((task) => ({task, text: task.task, value: task.task, description: taskDetail(task), group: categoryOption.text})))
-        .map((entry, index) => ({...entry, index}));
+    // The matching tasks of the scope under their categories, a task named exactly what was typed first in its own.
+    const taskEntries = (query) => {
+        const exact = words(query).join(" ");
+        return [...taskCategory.options]
+            .filter((categoryOption) => categoryOption.value !== "all")
+            .flatMap((categoryOption) => tasksForScope()
+                .filter((task) => categoryFor(task.task) === categoryOption.value && matchesTask(task, query))
+                .sort((a, b) => (words(b.task).join(" ") === exact) - (words(a.task).join(" ") === exact))
+                .map((task) => ({task, group: categoryOption.text, exact: words(task.task).join(" ") === exact})));
+    };
 
     const element = (tag, className, properties = {}) => Object.assign(document.createElement(tag), {className}, properties);
 
@@ -530,12 +493,15 @@
     };
 
     const renderTaskOptions = () => {
-        shownTasks = search(taskEntries(), fields.task.value);
+        shownTasks = taskEntries(fields.task.value);
         const rows = shownTasks.flatMap((entry, index) => (entry.group === shownTasks[index - 1]?.group
             ? [taskOption(entry, index)]
             : [element("div", "environment-task-group", {textContent: entry.group}), taskOption(entry, index)]));
         taskOptions.replaceChildren(...(rows.length ? rows : [element("div", "environment-task-empty", {textContent: "No matches"})]));
-        setActiveTask(fields.task.value ? Math.min(0, shownTasks.length - 1) : shownTasks.findIndex((entry) => entry.task.task === state.task));
+        const exact = shownTasks.findIndex((entry) => entry.exact);
+        setActiveTask(fields.task.value
+            ? Math.max(exact, Math.min(0, shownTasks.length - 1))
+            : shownTasks.findIndex((entry) => entry.task.task === state.task));
     };
 
     const openTasks = () => {
@@ -881,20 +847,9 @@
     };
 
     const renderTasks = () => {
-        const query = taskSearch.value.trim().toLowerCase();
         const category = taskCategory.value;
-        const matchesFilter = (task) => {
-            const searchableValues = [
-                task.task,
-                ...(task.physics.length ? task.physics : ["Default"]),
-                ...(task.renderer.length ? task.renderer : ["Default"]),
-                ...(task.rl.length ? task.rl : ["Not supported"]),
-            ];
-            const matchesQuery = searchableValues.some((value) => value.toLowerCase().includes(query));
-            const matchesCategory = category === "all"
-                || categoryFor(task.task) === category;
-            return matchesQuery && matchesCategory;
-        };
+        const matchesFilter = (task) => matchesTask(task, taskSearch.value)
+            && (category === "all" || categoryFor(task.task) === category);
         const groups = groupTasks(tasksForScope());
         const visibleGroups = [...groups.values()]
             .map((variants) => variants.filter(matchesFilter))
