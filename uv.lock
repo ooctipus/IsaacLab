@@ -22,7 +22,7 @@ overrides = [
     { name = "mujoco", specifier = "~=3.17.0" },
     { name = "mujoco-usd-converter", specifier = "==0.7.0" },
     { name = "mujoco-warp", specifier = "~=3.17.0" },
-    { name = "newton", extras = ["sim"], git = "https://github.com/ooctipus/newton.git?rev=68fd39c47611b29f4e1bc96ef6a8e32724e93438" },
+    { name = "newton", extras = ["sim"], git = "https://github.com/ooctipus/newton.git?rev=ad369e35497a223379072eed250080864d420f5d" },
     { name = "newton-usd-schemas", specifier = ">=0.6.0" },
     { name = "numpy", specifier = ">=2" },
     { name = "packaging", specifier = ">=20,<27" },
@@ -2140,7 +2140,7 @@ requires-dist = [
     { name = "meshio", specifier = ">=5.3.5" },
     { name = "moviepy", marker = "extra == 'video'", specifier = ">=1.0.3,<2.0.0.dev0" },
     { name = "myst-parser", marker = "extra == 'dev'" },
-    { name = "newton", extras = ["sim"], git = "https://github.com/ooctipus/newton.git?rev=68fd39c47611b29f4e1bc96ef6a8e32724e93438" },
+    { name = "newton", extras = ["sim"], git = "https://github.com/ooctipus/newton.git?rev=ad369e35497a223379072eed250080864d420f5d" },
     { name = "newton-usd-schemas", specifier = ">=0.6.0" },
     { name = "numba", specifier = ">=0.63.1" },
     { name = "numpy", specifier = ">=2" },
@@ -3566,7 +3566,7 @@ wheels = [
 [[package]]
 name = "newton"
 version = "1.9.0.dev0"
-source = { git = "https://github.com/ooctipus/newton.git?rev=68fd39c47611b29f4e1bc96ef6a8e32724e93438#68fd39c47611b29f4e1bc96ef6a8e32724e93438" }
+source = { git = "https://github.com/ooctipus/newton.git?rev=ad369e35497a223379072eed250080864d420f5d#ad369e35497a223379072eed250080864d420f5d" }
 dependencies = [
     { name = "warp-lang", version = "1.21.0.dev20261208", source = { registry = "https://pypi.nvidia.com/" }, marker = "platform_machine == 'x86_64' or sys_platform == 'win32'" },
     { name = "warp-lang", version = "1.21.0.dev20261208+fpgs.1", source = { url = "https://github.com/ooctipus/warp-nvidia/releases/download/fpgs-1.21.0.dev20261208.1/warp_lang-1.21.0.dev20261208%2Bfpgs.1-py3-none-manylinux_2_34_aarch64.whl" }, marker = "platform_machine != 'x86_64' and sys_platform != 'win32'" },
