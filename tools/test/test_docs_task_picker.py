@@ -3,14 +3,14 @@
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Browser tests for the searchable task picker of the docs (``docs/source/_static/css/select-picker*``).
+"""Browser tests for the searchable ``--task`` box of the docs Environments page (``environment-browser.js``).
 
 They drive the Environments page of a docs build in headless Chromium on a desktop window, and on a phone screen where
 a phone takes another path (taps, layout). Run them with::
 
     uv run --no-project --with playwright playwright install chromium
     uv run --no-project --with playwright --with pytest \
-        python -m pytest --noconftest tools/test/test_docs_select_picker.py
+        python -m pytest --noconftest tools/test/test_docs_task_picker.py
 
 They need ``docs/_build/current`` (``make current-docs``), or ``ISAACLAB_DOCS_BUILD`` pointing at a build, and skip
 without one.
@@ -35,8 +35,6 @@ ENVIRONMENTS = "source/isaaclab/environments.html"
 PICKER = ".environment-task-picker"
 LIST = "[role=listbox]:visible"
 COMMAND = "[data-command-output]"
-# The task the closed picker shows: in its text box, or as its text.
-SHOWN = "(p) => [...p.querySelectorAll('input')].map((i) => i.value).join(' ') + ' ' + p.innerText"
 SCREENS = {
     "desktop": {"viewport": {"width": 1280, "height": 900}},
     "phone": {"viewport": {"width": 390, "height": 844}, "is_mobile": True, "has_touch": True},
@@ -73,7 +71,6 @@ def page(request, browser, docs_site):
     """The Environments page on one screen; fails the test on an error raised in the picker's scripts."""
     screen = getattr(request, "param", "desktop")
     page = browser.new_context(**SCREENS[screen]).new_page()
-    page.screen = screen
     errors = []
     page.on("pageerror", lambda error: errors.append(error.stack or error.message))
     # Only the build is under test: a slow CDN script (twemoji, MathJax) must not hold up the page.
@@ -82,19 +79,21 @@ def page(request, browser, docs_site):
     page.wait_for_selector(PICKER)
     yield page
     page.context.close()
-    assert [error for error in errors if "select-picker" in error or "vendor/" in error] == []
+    assert [error for error in errors if "environment-browser" in error] == []
 
 
 def open_and_search(page, query: str):
     control = page.locator(PICKER)
-    control.tap(position={"x": 40, "y": 12}) if page.screen == "phone" else control.click(position={"x": 40, "y": 12})
+    control.tap(position={"x": 40, "y": 12}) if page.viewport_size == SCREENS["phone"]["viewport"] else control.click(
+        position={"x": 40, "y": 12}
+    )
     sync_api.expect(page.locator(LIST)).to_be_visible()
     # The list fits the screen, so the page neither scrolls nor widens sideways.
     box = page.locator(LIST).bounding_box()
     assert page.evaluate("window.scrollX") == 0
     assert box["x"] >= 0 and box["x"] + box["width"] <= page.viewport_size["width"]
     # On a phone the box moves to the top, so the list under it shows above the on-screen keyboard.
-    if page.screen == "phone":
+    if page.viewport_size == SCREENS["phone"]["viewport"]:
         assert page.locator(PICKER).bounding_box()["y"] < page.viewport_size["height"] / 4
     page.keyboard.type(query)
 
@@ -102,7 +101,7 @@ def open_and_search(page, query: str):
 def choose(page, label: str):
     """Chooses the entry named ``label``, the best match: Enter with a keyboard, a tap on a phone."""
     sync_api.expect(page.locator(f"{LIST} [role=option] .environment-task-option-name").first).to_have_text(label)
-    if page.screen == "phone":
+    if page.viewport_size == SCREENS["phone"]["viewport"]:
         page.locator(f"{LIST} [role=option]").filter(has_text=re.compile(f"^{re.escape(label)}")).first.tap()
     else:
         page.keyboard.press("Enter")
@@ -110,9 +109,7 @@ def choose(page, label: str):
 
 
 def wait_until_shown(page, task: str):
-    page.wait_for_function(
-        f"([picker, task]) => ({SHOWN})(document.querySelector(picker)).includes(task)", arg=[PICKER, task]
-    )
+    sync_api.expect(page.locator(f"{PICKER} input")).to_have_value(task)
 
 
 @ON_BOTH_SCREENS
@@ -120,9 +117,13 @@ def test_search_lists_matching_tasks_with_details_and_feeds_the_command(page):
     open_and_search(page, "anymal rough")
     entries = page.locator(f"{LIST} [role=option]")
     sync_api.expect(entries.locator(".environment-task-option-name").first).to_have_text("Isaac-Velocity-Rough-AnymalD")
+    # The entry sits in its category's group, named for a screen reader.
+    sync_api.expect(page.get_by_role("group", name="Locomotion")).to_be_visible()
     # The entry shows the task's RL libraries and physics backends, and its preview image.
     sync_api.expect(entries.first.locator(".environment-task-option-detail")).to_have_text(re.compile(r"rsl_rl.* · .*"))
-    sync_api.expect(entries.first.locator(".environment-task-option-thumb")).to_have_attribute("src", re.compile("anymal"))
+    sync_api.expect(entries.first.locator(".environment-task-option-thumb")).to_have_attribute(
+        "src", re.compile("anymal")
+    )
     choose(page, "Isaac-Velocity-Rough-AnymalD")
     sync_api.expect(page.locator(LIST)).to_have_count(0)
     wait_until_shown(page, "Isaac-Velocity-Rough-AnymalD")
@@ -167,4 +168,3 @@ def test_escape_and_a_click_outside_close_the_list(page):
     sync_api.expect(page.locator(f"{PICKER} input")).to_have_value("cart")
     page.locator(".environment-command-prefix").first.click()
     sync_api.expect(page.locator(LIST)).to_have_count(0)
-

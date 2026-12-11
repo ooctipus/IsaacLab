@@ -494,9 +494,15 @@
 
     const renderTaskOptions = () => {
         shownTasks = taskEntries(fields.task.value);
-        const rows = shownTasks.flatMap((entry, index) => (entry.group === shownTasks[index - 1]?.group
-            ? [taskOption(entry, index)]
-            : [element("div", "environment-task-group", {textContent: entry.group}), taskOption(entry, index)]));
+        // Each category is a group named by its heading, so a screen reader announces it with the entries.
+        const rows = [...new Set(shownTasks.map((entry) => entry.group))].map((group, groupIndex) => {
+            const heading = element("div", "environment-task-group", {id: `environment-task-group-${groupIndex}`, textContent: group});
+            const options = element("div", "");
+            options.setAttribute("role", "group");
+            options.setAttribute("aria-labelledby", heading.id);
+            options.append(heading, ...shownTasks.flatMap((entry, index) => (entry.group === group ? [taskOption(entry, index)] : [])));
+            return options;
+        });
         taskOptions.replaceChildren(...(rows.length ? rows : [element("div", "environment-task-empty", {textContent: "No matches"})]));
         const exact = shownTasks.findIndex((entry) => entry.exact);
         setActiveTask(fields.task.value
