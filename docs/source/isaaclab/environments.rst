@@ -29,10 +29,16 @@ Select ``newton_steel`` under ``physics=`` for tasks that offer the Steel solver
            <span>--rl_library</span>
            <select data-environment-field="rl" aria-label="RL library"></select>
          </label>
-         <label class="environment-inline-field environment-task-field">
+         <div class="environment-inline-field environment-task-field">
            <span>--task</span>
-           <select data-select-picker data-environment-field="task" aria-label="Task"></select>
-         </label>
+           <div class="environment-task-picker">
+             <input data-environment-field="task" type="text" role="combobox" aria-label="Task"
+                    aria-controls="environment-task-options" aria-expanded="false" aria-autocomplete="list"
+                    autocomplete="off" spellcheck="false">
+             <div id="environment-task-options" class="environment-task-options" role="listbox" aria-label="Tasks"
+                  hidden></div>
+           </div>
+         </div>
        </div>
        <div class="environment-command-row environment-command-row-options">
          <label class="environment-selector environment-selector-physics">

@@ -412,26 +412,158 @@
             : new URL(`../../_static/${imagePath}`, window.location.href).href;
     };
 
-    // Task dropdown entries, grouped like the category filter. The searchable picker shows the RL libraries and
-    // physics backends as a second line and the preview image, if the task has one, as a thumbnail.
-    const taskOptions = (scopedTasks) => [...taskCategory.options]
+    // The --task box shows the chosen task; opening it clears it for a search, and the list under it shows the matching
+    // tasks of the scope, grouped like the category filter, with their RL libraries, physics backends and preview.
+    const taskOptions = builder.querySelector("#environment-task-options");
+    let shownTasks = [];
+    let activeTask = -1;
+
+    // Search terms shorter than this must appear as typed; longer ones may be one letter off.
+    const TYPO_MIN_LENGTH = 4;
+    const words = (text) => text.toLowerCase().split(/[\s_-]+/).filter(Boolean);
+
+    // Whether ``a`` and ``b`` differ by at most one letter added, dropped or replaced, or two neighbors swapped.
+    const withinOneEdit = (a, b) => {
+        if (Math.abs(a.length - b.length) > 1) {
+            return false;
+        }
+        let at = 0;
+        while (at < a.length && a[at] === b[at]) {
+            at += 1;
+        }
+        return a.slice(at + 1) === b.slice(at + 1)
+            || a.slice(at) === b.slice(at + 1)
+            || a.slice(at + 1) === b.slice(at)
+            || (a[at] === b[at + 1] && a[at + 1] === b[at] && a.slice(at + 2) === b.slice(at + 2));
+    };
+
+    // Whether ``term`` matches a word of ``text``, or the start of one, with one letter off.
+    const hasTypo = (term, text) => text.split(/[^a-z0-9]+/).some((word) => {
+        for (let length = term.length - 1; length <= Math.min(term.length + 1, word.length); length += 1) {
+            if (withinOneEdit(term, word.slice(0, length))) {
+                return true;
+            }
+        }
+        return false;
+    });
+
+    const score = (query, {text = "", value = "", description = ""}) => {
+        const terms = words(query);
+        const fields = [[text.toLowerCase(), 2], [description.toLowerCase(), 1]];
+        let total = 0;
+        for (const term of terms) {
+            let best = 0;
+            for (const [field, weight] of fields) {
+                if (field.includes(term)) {
+                    const atWordStart = field.split(/[^a-z0-9]+/).some((word) => word.startsWith(term));
+                    best = Math.max(best, weight * (atWordStart ? 3 : 2));
+                }
+            }
+            if (!best && value.toLowerCase().includes(term)) {
+                best = 2;
+            }
+            if (!best && term.length >= TYPO_MIN_LENGTH) {
+                best = Math.max(0, ...fields.filter(([field]) => hasTypo(term, field)).map(([, weight]) => weight));
+            }
+            if (!best) {
+                return 0;
+            }
+            total += best;
+        }
+        if (terms.length && [text, value].some((name) => words(name).join(" ") === terms.join(" "))) {
+            total += 6 * terms.length;
+        }
+        return total;
+    };
+
+    const search = (list, query) => {
+        if (!words(query).length) {
+            return list;
+        }
+        const scored = list.map((entry) => ({entry, score: score(query, entry)})).filter((item) => item.score > 0);
+        const groupBest = new Map();
+        for (const {entry, score: value} of scored) {
+            groupBest.set(entry.group, Math.max(groupBest.get(entry.group) || 0, value));
+        }
+        const groups = [...groupBest.keys()];
+        return scored
+            .sort((a, b) => groupBest.get(b.entry.group) - groupBest.get(a.entry.group)
+                || groups.indexOf(a.entry.group) - groups.indexOf(b.entry.group)
+                || b.score - a.score
+                || a.entry.index - b.entry.index)
+            .map((item) => item.entry);
+    };
+
+    const taskDetail = (task) => [task.rl.join(", ") || "No RL", task.physics.join(", ")].filter(Boolean).join(" · ");
+
+    const taskEntries = () => [...taskCategory.options]
         .filter((categoryOption) => categoryOption.value !== "all")
-        .map((categoryOption) => {
-            const group = document.createElement("optgroup");
-            group.label = categoryOption.text;
-            group.append(...scopedTasks
-                .filter((task) => categoryFor(task.task) === categoryOption.value)
-                .map((task) => {
-                    const option = new Option(task.task, task.task);
-                    option.dataset.description = [task.rl.join(", ") || "No RL", task.physics.join(", ")]
-                        .filter(Boolean)
-                        .join(" · ");
-                    option.dataset.image = previewImageUrl(task) || "";
-                    return option;
-                }));
-            return group;
-        })
-        .filter((group) => group.children.length > 0);
+        .flatMap((categoryOption) => tasksForScope().filter((task) => categoryFor(task.task) === categoryOption.value)
+            .map((task) => ({task, text: task.task, value: task.task, description: taskDetail(task), group: categoryOption.text})))
+        .map((entry, index) => ({...entry, index}));
+
+    const element = (tag, className, properties = {}) => Object.assign(document.createElement(tag), {className}, properties);
+
+    const taskOption = ({task}, index) => {
+        const option = element("div", "environment-task-option", {id: `environment-task-option-${index}`});
+        option.setAttribute("role", "option");
+        const image = previewImageUrl(task);
+        option.append(
+            ...(image ? [element("img", "environment-task-option-thumb", {src: image, alt: "", loading: "lazy"})] : []),
+            element("span", "environment-task-option-name", {textContent: task.task}),
+            element("span", "environment-task-option-detail", {textContent: taskDetail(task)}),
+        );
+        return option;
+    };
+
+    const setActiveTask = (index) => {
+        taskOptions.querySelector("[aria-selected=true]")?.setAttribute("aria-selected", "false");
+        activeTask = index;
+        const option = index >= 0 ? taskOptions.querySelector(`#environment-task-option-${index}`) : null;
+        fields.task.setAttribute("aria-activedescendant", option ? option.id : "");
+        if (option) {
+            // Scrolls the list, and only the list, to the entry.
+            option.setAttribute("aria-selected", "true");
+            const bottom = option.offsetTop + option.offsetHeight;
+            taskOptions.scrollTop = Math.min(option.offsetTop, Math.max(taskOptions.scrollTop, bottom - taskOptions.clientHeight));
+        }
+    };
+
+    const renderTaskOptions = () => {
+        shownTasks = search(taskEntries(), fields.task.value);
+        const rows = shownTasks.flatMap((entry, index) => (entry.group === shownTasks[index - 1]?.group
+            ? [taskOption(entry, index)]
+            : [element("div", "environment-task-group", {textContent: entry.group}), taskOption(entry, index)]));
+        taskOptions.replaceChildren(...(rows.length ? rows : [element("div", "environment-task-empty", {textContent: "No matches"})]));
+        setActiveTask(fields.task.value ? Math.min(0, shownTasks.length - 1) : shownTasks.findIndex((entry) => entry.task.task === state.task));
+    };
+
+    const openTasks = () => {
+        if (taskOptions.hidden) {
+            fields.task.placeholder = state.task;
+            fields.task.value = "";
+            taskOptions.hidden = false;
+            fields.task.setAttribute("aria-expanded", "true");
+            renderTaskOptions();
+            // On a touch screen the keyboard covers the lower half: the box goes to the top, the list under it.
+            if (matchMedia("(pointer: coarse)").matches) {
+                fields.task.parentElement.scrollIntoView({block: "start"});
+            }
+        }
+    };
+
+    const closeTasks = () => {
+        taskOptions.hidden = true;
+        fields.task.setAttribute("aria-expanded", "false");
+        fields.task.setAttribute("aria-activedescendant", "");
+        fields.task.value = state.task;
+    };
+
+    const chooseTask = (index) => {
+        state.task = shownTasks[index]?.task.task || state.task;
+        closeTasks();
+        updateSelection();
+    };
 
     // Preview clips live next to the remote task images, one folder per category, and share the image's file name.
     // Tasks without an uploaded clip fall back to the image.
@@ -776,8 +908,6 @@
     };
 
     const initializeTasks = () => {
-        fields.task.replaceChildren(...taskOptions(tasksForScope()));
-        fields.task.value = state.task;
         renderTasks();
         updateSelection();
     };
@@ -1061,9 +1191,34 @@
         updatePreview();
     };
 
-    fields.task.addEventListener("change", () => {
-        state.task = fields.task.value;
-        updateSelection();
+    fields.task.addEventListener("click", openTasks);
+    // A closed list opens before an edit lands, so what is typed or pasted into the box is not cleared with it.
+    fields.task.addEventListener("beforeinput", (event) => taskOptions.hidden && !event.isComposing && openTasks());
+    fields.task.addEventListener("input", () => (taskOptions.hidden ? openTasks() : renderTaskOptions()));
+    fields.task.addEventListener("blur", closeTasks);
+    fields.task.addEventListener("keydown", (event) => {
+        const step = {ArrowDown: 1, ArrowUp: -1, PageDown: 8, PageUp: -8}[event.key];
+        if (step && taskOptions.hidden) {
+            openTasks();
+        } else if (step && shownTasks.length) {
+            setActiveTask(Math.max(0, Math.min(shownTasks.length - 1, activeTask + step)));
+        } else if (event.key === "Enter" && !taskOptions.hidden && !event.isComposing) {
+            chooseTask(activeTask);
+        } else if (event.key === "Escape" && !taskOptions.hidden && !event.isComposing) {
+            closeTasks();
+        } else {
+            return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+    });
+    // A press on the list must not take the focus from the box.
+    taskOptions.addEventListener("mousedown", (event) => event.preventDefault());
+    taskOptions.addEventListener("click", (event) => {
+        const option = event.target.closest("[role=option]");
+        if (option) {
+            chooseTask(Number(option.id.slice("environment-task-option-".length)));
+        }
     });
     for (const selector of selectors) {
         fields[selector].addEventListener("change", () => settleSelectors(selector));
@@ -1108,7 +1263,6 @@
             if (!scopedTasks.some((task) => task.task === state.task)) {
                 state.task = scopedTasks[0].task;
             }
-            fields.task.replaceChildren(...taskOptions(scopedTasks));
             updateModeControls();
             renderTasks();
             updateSelection();

@@ -32,7 +32,7 @@ sync_api = pytest.importorskip("playwright.sync_api")
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DOCS_BUILD = Path(os.environ.get("ISAACLAB_DOCS_BUILD", REPO_ROOT / "docs" / "_build" / "current"))
 ENVIRONMENTS = "source/isaaclab/environments.html"
-PICKER = ".environment-task-field .select-picker"
+PICKER = ".environment-task-picker"
 LIST = "[role=listbox]:visible"
 COMMAND = "[data-command-output]"
 # The task the closed picker shows: in its text box, or as its text.
@@ -101,7 +101,7 @@ def open_and_search(page, query: str):
 
 def choose(page, label: str):
     """Chooses the entry named ``label``, the best match: Enter with a keyboard, a tap on a phone."""
-    sync_api.expect(page.locator(f"{LIST} [role=option] .select-picker-label").first).to_have_text(label)
+    sync_api.expect(page.locator(f"{LIST} [role=option] .environment-task-option-name").first).to_have_text(label)
     if page.screen == "phone":
         page.locator(f"{LIST} [role=option]").filter(has_text=re.compile(f"^{re.escape(label)}")).first.tap()
     else:
@@ -119,15 +119,10 @@ def wait_until_shown(page, task: str):
 def test_search_lists_matching_tasks_with_details_and_feeds_the_command(page):
     open_and_search(page, "anymal rough")
     entries = page.locator(f"{LIST} [role=option]")
-    sync_api.expect(entries.locator(".select-picker-label").first).to_have_text("Isaac-Velocity-Rough-AnymalD")
-    # The entry shows the details and the image the page gives the option, whatever they are for this task.
-    option = page.locator("select[data-environment-field=task] option[value='Isaac-Velocity-Rough-AnymalD']")
-    image, detail = option.get_attribute("data-image"), option.get_attribute("data-description")
-    sync_api.expect(entries.first.locator(".select-picker-detail")).to_have_text(detail)
-    thumb = entries.first.locator(".select-picker-thumb")
-    sync_api.expect(thumb).to_have_count(1 if image else 0)
-    if image:
-        sync_api.expect(thumb).to_have_attribute("src", image)
+    sync_api.expect(entries.locator(".environment-task-option-name").first).to_have_text("Isaac-Velocity-Rough-AnymalD")
+    # The entry shows the task's RL libraries and physics backends, and its preview image.
+    sync_api.expect(entries.first.locator(".environment-task-option-detail")).to_have_text(re.compile(r"rsl_rl.* · .*"))
+    sync_api.expect(entries.first.locator(".environment-task-option-thumb")).to_have_attribute("src", re.compile("anymal"))
     choose(page, "Isaac-Velocity-Rough-AnymalD")
     sync_api.expect(page.locator(LIST)).to_have_count(0)
     wait_until_shown(page, "Isaac-Velocity-Rough-AnymalD")
@@ -143,7 +138,7 @@ def test_best_match_comes_first(page):
 
 def test_picker_follows_the_page_scripts(page):
     page.locator("[data-task-scope=contrib]").click()
-    task = page.locator("select[data-environment-field=task]").evaluate("s => s.selectedOptions[0].text")
+    task = re.search(r"--task (\S+)", page.locator(COMMAND).inner_text()).group(1)
     assert task.startswith("IsaacContrib-")
     wait_until_shown(page, task)
 
@@ -173,9 +168,3 @@ def test_escape_and_a_click_outside_close_the_list(page):
     page.locator(".environment-command-prefix").first.click()
     sync_api.expect(page.locator(LIST)).to_have_count(0)
 
-
-def test_only_pages_with_a_picker_load_it():
-    if not (DOCS_BUILD / ENVIRONMENTS).is_file():
-        pytest.skip(f"no docs build at {DOCS_BUILD}")
-    assert "css/select-picker.js" in (DOCS_BUILD / ENVIRONMENTS).read_text()
-    assert "css/select-picker.js" not in (DOCS_BUILD / "source/isaaclab/demos.html").read_text()
