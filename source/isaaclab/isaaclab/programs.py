@@ -294,10 +294,8 @@ def run_program(command: str, program: ProgramSpec, args: list[str] | None = Non
     missing_modules = program.missing_modules()
     if missing_modules:
         missing = ", ".join(missing_modules)
-        extras = ", ".join(program.extras)
-        raise ModuleNotFoundError(
-            f"{command} {program.name!r} requires missing module(s): {missing}. Install the extras: {extras}."
-        )
+        install = f" Install the extras: {', '.join(program.extras)}." if program.extras else ""
+        raise ModuleNotFoundError(f"{command} {program.name!r} requires missing module(s): {missing}.{install}")
     path = program.path
     if not path.is_file():
         raise FileNotFoundError(f"{command} {program.name!r} is not installed at {path}")
@@ -398,6 +396,6 @@ def run_program_cli(command: str, catalog: tuple[ProgramSpec, ...], args: list[s
     missing_modules = program.missing_modules()
     if missing_modules:
         missing = ", ".join(missing_modules)
-        extras = ", ".join(program.extras)
-        parser.error(f"{command} {program.name!r} requires missing module(s): {missing}. Install the extras: {extras}.")
+        install = f" Install the extras: {', '.join(program.extras)}." if program.extras else ""
+        parser.error(f"{command} {program.name!r} requires missing module(s): {missing}.{install}")
     run_program(command, program, args[1:])
