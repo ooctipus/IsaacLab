@@ -28,7 +28,8 @@ AGIBOT_A2D_CFG = ArticulationCfg(
     spawn=sim_utils.UsdFileCfg(
         usd_path=f"{ISAACLAB_NUCLEUS_DIR}/Robots/Agibot/A2D/A2D_physics.usd",
         activate_contact_sensors=True,
-        rigid_props=PhysxRigidBodyCfg(disable_gravity=False, max_depenetration_velocity=5.0),
+        # Gravity off, as in the differential-IK Franka config, so a zero relative-pose action holds the pose.
+        rigid_props=PhysxRigidBodyCfg(disable_gravity=True, max_depenetration_velocity=5.0),
         articulation_props=[
             PhysxArticulationCfg(
                 enabled_self_collisions=False, solver_position_iteration_count=8, solver_velocity_iteration_count=0
@@ -60,24 +61,24 @@ AGIBOT_A2D_CFG = ArticulationCfg(
             "right_arm_joint5": -0.6928,
             "right_arm_joint6": -0.7,
             "right_arm_joint7": 0.0,
-            # Left gripper joints
-            "left_Right_1_Joint": 0.0,
+            # Left gripper joints; the followers start where the open driver holds them, or resets kick the arm
+            "left_Right_1_Joint": -0.994,
             "left_hand_joint1": 0.994,
             "left_Right_0_Joint": 0.0,
             "left_Left_0_Joint": 0.0,
             "left_Right_Support_Joint": 0.994,
             "left_Left_Support_Joint": 0.994,
-            "left_Right_RevoluteJoint": 0.0,
-            "left_Left_RevoluteJoint": 0.0,
-            # Right gripper joints
-            "right_Right_1_Joint": 0.0,
+            "left_Right_RevoluteJoint": -0.994,
+            "left_Left_RevoluteJoint": -0.994,
+            # Right gripper joints; the followers start where the open driver holds them, or resets kick the arm
+            "right_Right_1_Joint": -0.994,
             "right_hand_joint1": 0.994,
             "right_Right_0_Joint": 0.0,
             "right_Left_0_Joint": 0.0,
             "right_Right_Support_Joint": 0.994,
             "right_Left_Support_Joint": 0.994,
-            "right_Right_RevoluteJoint": 0.0,
-            "right_Left_RevoluteJoint": 0.0,
+            "right_Right_RevoluteJoint": -0.994,
+            "right_Left_RevoluteJoint": -0.994,
         },
         pos=(-0.6, 0.0, -1.05),  # init pos of the articulation for teleop
     ),
@@ -107,7 +108,13 @@ AGIBOT_A2D_CFG = ArticulationCfg(
             },
             joint_velocity_limit=1.57,
             stiffness={"left_arm_joint1": 10000000.0, "left_arm_joint[2-7]": 20000.0},
-            damping={"left_arm_joint1": 0.0, "left_arm_joint[2-7]": 0.0},
+            # critical damping 2*sqrt(k*M_ii), M_ii the joint-space inertia at the init pose, rounded (ratio 0.8-1.3)
+            damping={
+                "left_arm_joint1": 2500.0,
+                "left_arm_joint[2-4]": 100.0,
+                "left_arm_joint[5-6]": 50.0,
+                "left_arm_joint7": 7.0,
+            },
         ),
         # Right arm actuator
         "right_arm": ImplicitActuatorCfg(
@@ -118,7 +125,13 @@ AGIBOT_A2D_CFG = ArticulationCfg(
             },
             joint_velocity_limit=1.57,
             stiffness={"right_arm_joint1": 10000000.0, "right_arm_joint[2-7]": 20000.0},
-            damping={"right_arm_joint1": 0.0, "right_arm_joint[2-7]": 0.0},
+            # critical damping 2*sqrt(k*M_ii), M_ii the joint-space inertia at the init pose, rounded (ratio 0.8-1.3)
+            damping={
+                "right_arm_joint1": 2500.0,
+                "right_arm_joint[2-4]": 100.0,
+                "right_arm_joint[5-6]": 50.0,
+                "right_arm_joint7": 7.0,
+            },
         ),
         # "left_Right_2_Joint" is excluded from Articulation.
         # "left_hand_joint1" is the driver joint, and "left_Right_1_Joint" is the mimic joint.
