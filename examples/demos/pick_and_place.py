@@ -43,37 +43,11 @@ from isaaclab.visualizers import VisualizerCfg, add_key_callbacks
 from isaaclab_assets.robots.pick_and_place import PICK_AND_PLACE_CFG
 
 
-def spawn_pick_and_place_robot(
-    prim_path: str,
-    cfg: sim_utils.UsdFileCfg,
-    translation: tuple[float, float, float] | None = None,
-    orientation: tuple[float, float, float, float] | None = None,
-    **kwargs,
-):
-    """Spawn the robot for Newton: drop Isaac Sim's suction-cup joints and stiffen the head's height limit."""
-    robot_prim = sim_utils.spawn_from_usd(prim_path, cfg, translation, orientation, **kwargs)
-    for root_prim in sim_utils.find_matching_prims(prim_path, stage=robot_prim.GetStage()):
-        # Newton would load these joints of Isaac Sim's suction gripper as robot joints.
-        if joints := root_prim.GetChild("suction_cups_joints"):
-            joints.SetActive(False)
-        # Newton's default height limit (1e4 N/m, 10 N*s/m) lets the 6 kg head run 0.25 m past it and bounce.
-        for joint in sim_utils.get_all_matching_child_prims(
-            root_prim.GetPath(), lambda prim: prim.GetName() == "z_axis", expected_num_matches=1
-        ):
-            sim_utils.safe_set_attribute_on_usd_prim(joint, "newton:limitStiffness", 1.0e5, camel_case=False)
-            sim_utils.safe_set_attribute_on_usd_prim(joint, "newton:limitDamping", 3.0e3, camel_case=False)
-    return robot_prim
-
-
 @configclass
 class PickAndPlaceSceneCfg(InteractiveSceneCfg):
     """Assets for the pick-and-place example."""
 
-    robot: ArticulationCfg = replace(
-        PICK_AND_PLACE_CFG,
-        prim_path="{ENV_REGEX_NS}/Robot",
-        spawn=replace(PICK_AND_PLACE_CFG.spawn, func=spawn_pick_and_place_robot),
-    )
+    robot: ArticulationCfg = replace(PICK_AND_PLACE_CFG, prim_path="{ENV_REGEX_NS}/Robot")
     cube: RigidObjectCfg = RigidObjectCfg(
         prim_path="{ENV_REGEX_NS}/Cube",
         spawn=sim_utils.CuboidCfg(
