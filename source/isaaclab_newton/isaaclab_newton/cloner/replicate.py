@@ -43,6 +43,7 @@ from isaaclab_newton.physics.newton_builder import (
     create_builder,
     import_builder_lights,
     inject_terrain_heightfields,
+    surface_gripper_attachment_joints,
     usd_schema_resolvers,
 )
 from isaaclab_newton.sim.spawners.mpm.mpm import _SIMULATION_POINTS_SUFFIX
@@ -198,6 +199,7 @@ def _replicate_newton(  # noqa: C901 -- Resolve source ownership and native geom
     # A parent source also owns deformables declared beneath it, even when the child has its own asset config.
     entries = deformable_prototypes(stage, plan, exclude_paths=exclude_paths)
     ignore_paths = [*exclude_paths, *(entry.root_path for entry in entries)]
+    ignore_paths.extend(surface_gripper_attachment_joints(stage, root_paths=(*import_paths, *source_paths)))
     stage_info = None
     if newton_physics:
         ignore_paths.extend(inject_terrain_heightfields(stage, builder, root_paths=import_paths, device=sim.device))

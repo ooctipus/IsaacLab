@@ -80,6 +80,27 @@ def inject_terrain_heightfields(
     return ignore_paths
 
 
+def surface_gripper_attachment_joints(stage: Usd.Stage, *, root_paths: Sequence[str]) -> list[str]:
+    """Return the joints that Isaac Sim surface grippers list as attachment points.
+
+    An ``IsaacSurfaceGripper`` prim lists D6 joints in ``isaac:attachmentPoints`` that Isaac Sim's gripper drives at
+    runtime. They are not part of the robot, and Newton grips with its own
+    :class:`~isaaclab_newton.assets.SurfaceGripper`.
+
+    Args:
+        stage: The USD stage being imported.
+        root_paths: Concrete subtree roots to scan.
+
+    Returns:
+        Prim paths of the attachment joints, which the caller excludes from the USD import.
+    """
+    joints: list[str] = []
+    for prim in (prim for root_path in root_paths for prim in Usd.PrimRange(stage.GetPrimAtPath(root_path))):
+        if prim.GetTypeName() == "IsaacSurfaceGripper":
+            joints.extend(str(path) for path in prim.GetRelationship("isaac:attachmentPoints").GetTargets())
+    return joints
+
+
 def import_builder_lights(
     builder: ModelBuilder, stage: Usd.Stage, *, global_paths: Sequence[str], source_paths: Sequence[str]
 ) -> None:
