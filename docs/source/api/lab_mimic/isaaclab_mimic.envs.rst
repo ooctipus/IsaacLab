@@ -13,8 +13,14 @@
     franka_stack_ik_rel_mimic_env_cfg.FrankaCubeStackIKRelMimicEnvCfg
     franka_stack_ik_abs_mimic_env.FrankaCubeStackIKAbsMimicEnv
     franka_stack_ik_abs_mimic_env_cfg.FrankaCubeStackIKAbsMimicEnvCfg
+    galbot_stack_ik_rel_mimic_env.IKGalbotCubeStackRelMimicEnv
+    galbot_stack_ik_rel_mimic_env_cfg.IKGalbotLeftArmGripperCubeStackRelMimicEnvCfg
+    galbot_stack_ik_abs_mimic_env.IKGalbotCubeStackAbsMimicEnv
+    galbot_stack_ik_abs_mimic_env_cfg.IKGalbotLeftArmGripperCubeStackAbsMimicEnvCfg
     pick_place_mimic_env.PickPlaceRelMimicEnv
     pick_place_mimic_env.PickPlaceAbsMimicEnv
+    agibot_place_upright_mug_mimic_env_cfg.IKAgibotPlaceUprightMugMimicEnvCfg
+    agibot_place_toy2box_mimic_env_cfg.IKAgibotPlaceToy2BoxMimicEnvCfg
 
 Franka Environments
 -------------------
@@ -51,8 +57,43 @@ Franka Cube Stack IK Abs Mimic Env Cfg
   :inherited-members:
   :show-inheritance:
 
-Pick Place Environments
------------------------
+Galbot Environments
+-------------------
+
+Galbot Cube Stack Rel Mimic Env (IK)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autoclass:: isaaclab_mimic.envs.galbot_stack_ik_rel_mimic_env.IKGalbotCubeStackRelMimicEnv
+  :members:
+  :inherited-members:
+  :show-inheritance:
+
+Galbot Left Arm Gripper Cube Stack Rel Mimic Env Cfg
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autoclass:: isaaclab_mimic.envs.galbot_stack_ik_rel_mimic_env_cfg.IKGalbotLeftArmGripperCubeStackRelMimicEnvCfg
+  :members:
+  :inherited-members:
+  :show-inheritance:
+
+Galbot Cube Stack Abs Mimic Env (IK)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autoclass:: isaaclab_mimic.envs.galbot_stack_ik_abs_mimic_env.IKGalbotCubeStackAbsMimicEnv
+  :members:
+  :inherited-members:
+  :show-inheritance:
+
+Galbot Left Arm Gripper Cube Stack Abs Mimic Env Cfg
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autoclass:: isaaclab_mimic.envs.galbot_stack_ik_abs_mimic_env_cfg.IKGalbotLeftArmGripperCubeStackAbsMimicEnvCfg
+  :members:
+  :inherited-members:
+  :show-inheritance:
+
+Agibot Environments
+-------------------
 
 Pick Place Rel Mimic Env
 ~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -66,6 +107,22 @@ Pick Place Abs Mimic Env
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. autoclass:: isaaclab_mimic.envs.pick_place_mimic_env.PickPlaceAbsMimicEnv
+  :members:
+  :inherited-members:
+  :show-inheritance:
+
+Agibot Place Upright Mug Mimic Env Cfg
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autoclass:: isaaclab_mimic.envs.agibot_place_upright_mug_mimic_env_cfg.IKAgibotPlaceUprightMugMimicEnvCfg
+  :members:
+  :inherited-members:
+  :show-inheritance:
+
+Agibot Place Toy2Box Mimic Env Cfg
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. autoclass:: isaaclab_mimic.envs.agibot_place_toy2box_mimic_env_cfg.IKAgibotPlaceToy2BoxMimicEnvCfg
   :members:
   :inherited-members:
   :show-inheritance:
