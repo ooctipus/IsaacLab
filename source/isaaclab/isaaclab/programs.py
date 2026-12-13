@@ -262,6 +262,12 @@ EXAMPLES = (
         newton_gl_args=None,
     ),
     ProgramSpec(
+        "tactile-sensor",
+        "examples/sensors/tacsl_sensor.py",
+        "Inspect camera and force-field tactile data.",
+        extras=("ov", "ovrtx"),
+    ),
+    ProgramSpec(
         "foveated-camera",
         "examples/sensors/foveated_camera.py",
         "Explore a cluttered scene through an experimental foveated camera.",
