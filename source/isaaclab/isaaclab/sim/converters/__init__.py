@@ -13,6 +13,7 @@ The following converters are currently supported:
 
 * :class:`UrdfConverter`: Converts a URDF file into a USD file.
 * :class:`MjcfConverter`: Converts a MJCF file into a USD file.
+* :class:`MeshConverter`: Converts triangular mesh geometry into a USD asset.
 
 """
 
