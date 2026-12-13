@@ -209,6 +209,21 @@ window.
    * - ``IsaacContrib-Stack-Cube-UR10-Short-Suction-IK-Rel``
      - Keyboard, SpaceMouse
      - Same as long-suction UR10 above with a shorter suction cup.
+   * - ``IsaacContrib-Stack-Cube-Galbot-Left-Arm-Gripper-IK-Rel``
+     - Keyboard, SpaceMouse
+     - **Arm:** relative IK end-effector control.
+       **Gripper:** ``K`` on keyboard, left button on SpaceMouse.
+   * - ``IsaacContrib-Stack-Cube-Galbot-Left-Arm-Gripper-Visuomotor-IK-Rel``
+     - Keyboard, SpaceMouse
+     - Same as the Galbot left-arm gripper task above with camera observations.
+   * - ``IsaacContrib-Place-Mug-Agibot-Left-Arm-IK-Rel``
+     - Keyboard, SpaceMouse
+     - **Arm:** relative IK left-arm end-effector control.
+       **Gripper:** ``K`` on keyboard, left button on SpaceMouse.
+   * - ``IsaacContrib-Place-Toy2Box-Agibot-Right-Arm-IK-Rel``
+     - Keyboard, SpaceMouse
+     - **Arm:** relative IK right-arm end-effector control.
+       **Gripper:** ``K`` on keyboard, left button on SpaceMouse.
    * - ``Isaac-Reach-Franka`` with ``presets=diffik``
      - Keyboard, Gamepad, SpaceMouse
      - **Arm:** relative IK end-effector control. Gripper disabled.
@@ -267,6 +282,12 @@ yet.
      - Both
      - None yet
      - Same retargeting pipeline as ``IsaacContrib-PickPlace-GR1T2-Abs`` (different task scene).
+   * - ``IsaacContrib-PickPlace-G1-InspireFTP-Abs``
+     - Hand tracking
+     - Both
+     - None yet
+     - **Arms:** left/right hand wrist pose drives each end-effector.
+       **Hands:** full 26-joint hand tracking retargeted to 12 DOF per Inspire hand via ``DexHandRetargeter``.
    * - ``IsaacContrib-PickPlace-FixedBaseUpperBodyIK-G1-Abs``
      - Controllers
      - Both
