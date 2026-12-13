@@ -5,7 +5,9 @@
 
 """Test cases for PinkKinematicsConfiguration class."""
 
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
 
 import numpy as np
 import pinocchio as pin
@@ -16,6 +18,104 @@ from isaaclab.controllers.pink_ik.pink_kinematics_configuration import PinkKinem
 from isaaclab.utils import clone
 
 pytestmark = pytest.mark.integration
+
+
+@pytest.mark.parametrize("load_fails", [False, True])
+def test_concurrent_controller_conversion_preserves_model(monkeypatch, tmp_path, load_fails):
+    """Another controller must not overwrite an export before its consumer finishes loading it."""
+    from isaaclab.assets import ArticulationCfg
+    from isaaclab.controllers.pink_ik import PinkIKControllerCfg, pink_ik
+
+    urdf = (Path(__file__).parent / "urdfs/test_urdf_two_link_robot.urdf").read_text()
+    first_loading, second_started, second_converted = Event(), Event(), Event()
+
+    def convert(usd_path, output_path, force_conversion):
+        output = Path(output_path) / "robot.urdf"
+        name = Path(usd_path).parent.name
+        output.write_text(urdf.replace("test_two_link_robot", name))
+        if name == "second":
+            second_converted.set()
+        return str(output), ""
+
+    def load(**kwargs):
+        if not first_loading.is_set():
+            first_loading.set()
+            assert second_started.wait(5)
+            # Give the contender a chance to overwrite the URDF while this reader is paused.
+            second_converted.wait(1)
+            if load_fails:
+                raise RuntimeError("model loading failed")
+        return PinkKinematicsConfiguration(**kwargs)
+
+    def initialize(name):
+        cfg = PinkIKControllerCfg(
+            usd_path=f"/{name}/robot.usd",
+            urdf_output_dir=str(tmp_path),
+            joint_names=["joint_1", "joint_2"],
+            all_joint_names=["joint_1", "joint_2"],
+        )
+        if name == "second":
+            second_started.set()
+        return pink_ik.PinkIKController(cfg, ArticulationCfg(), "cpu", [0, 1])
+
+    monkeypatch.setattr(pink_ik.controller_utils, "convert_usd_to_urdf", convert)
+    monkeypatch.setattr(pink_ik, "PinkKinematicsConfiguration", load)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(initialize, "first")
+        assert first_loading.wait(5)
+        second = pool.submit(initialize, "second")
+        if load_fails:
+            with pytest.raises(RuntimeError, match="model loading failed"):
+                first.result(timeout=10)
+        else:
+            assert first.result(timeout=10).pink_configuration.full_model.name == "first"
+        assert second.result(timeout=10).pink_configuration.full_model.name == "second"
+
+
+def test_convert_usd_to_urdf_matches_usd_joint_frames(tmp_path):
+    """The converted URDF places the child link where the USD joint frames put it, for any joint angle."""
+    from pxr import Gf, Usd, UsdGeom, UsdPhysics
+
+    from isaaclab.controllers.utils import convert_usd_to_urdf
+
+    stage = Usd.Stage.CreateNew(str(tmp_path / "arm.usda"))
+    stage.SetDefaultPrim(UsdGeom.Xform.Define(stage, "/arm").GetPrim())
+    for name in ("base", "link"):
+        UsdPhysics.RigidBodyAPI.Apply(UsdGeom.Xform.Define(stage, f"/arm/{name}").GetPrim())
+    joint = UsdPhysics.RevoluteJoint.Define(stage, "/arm/hinge")
+    joint.CreateBody0Rel().SetTargets(["/arm/base"])
+    joint.CreateBody1Rel().SetTargets(["/arm/link"])
+    joint.CreateAxisAttr("Y")
+    joint.CreateLocalPos0Attr(Gf.Vec3f(0.1, 0.2, 0.3))
+    joint.CreateLocalRot0Attr(Gf.Quatf(Gf.Rotation(Gf.Vec3d(1, 0, 0), 30).GetQuat()))
+    # The pivot sits on the hinge axis in the link: the joint frame's Y axis is the link's -X axis.
+    joint.CreateLocalPos1Attr(Gf.Vec3f(-0.4, 0.0, 0.0))
+    joint.CreateLocalRot1Attr(Gf.Quatf(Gf.Rotation(Gf.Vec3d(0, 0, 1), 90).GetQuat()))
+    joint.CreateLowerLimitAttr(-90.0)
+    joint.CreateUpperLimitAttr(90.0)
+    stage.Save()
+
+    urdf_path, mesh_path = convert_usd_to_urdf(str(tmp_path / "arm.usda"), str(tmp_path))
+    assert mesh_path is None
+    model = pin.buildModelFromUrdf(urdf_path)
+    data = model.createData()
+    angle = 0.7
+    pin.forwardKinematics(model, data, np.array([angle]))
+    # USD: the joint frame is frame0 in the base and frame1 in the link, rotated by the angle about its axis.
+    frame0 = Gf.Matrix4d().SetTransform(Gf.Rotation(Gf.Vec3d(1, 0, 0), 30), Gf.Vec3d(0.1, 0.2, 0.3))
+    frame1 = Gf.Matrix4d().SetTransform(Gf.Rotation(Gf.Vec3d(0, 0, 1), 90), Gf.Vec3d(-0.4, 0.0, 0.0))
+    turn = Gf.Matrix4d().SetRotate(Gf.Rotation(Gf.Vec3d(0, 1, 0), np.degrees(angle)))
+    link_in_base = frame1.GetInverse() * turn * frame0
+    expected = np.array(link_in_base.GetTranspose())
+    actual = data.oMi[model.getJointId("hinge")].homogeneous
+    np.testing.assert_allclose(actual, expected, atol=1e-6)
+    np.testing.assert_allclose(model.upperPositionLimit, [np.pi / 2], atol=1e-9)
+
+    # A pivot off the hinge axis cannot be written as a URDF joint.
+    joint.GetLocalPos1Attr().Set(Gf.Vec3f(0.0, 0.0, -0.4))
+    stage.Save()
+    with pytest.raises(ValueError, match="off the child link origin"):
+        convert_usd_to_urdf(str(tmp_path / "arm.usda"), str(tmp_path))
 
 
 def test_controller_resolves_meshes_from_mesh_directory(tmp_path):
