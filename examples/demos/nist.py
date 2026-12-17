@@ -5,6 +5,7 @@
 
 """Run a ten-part NIST assembly policy.
 
+    uv run --no-sync isaaclab demo nist --physics newton_nedo --visualizer none --num_envs 32 --max_steps 3500
     uv run --extra ovrtx isaaclab demo nist
     uv run isaaclab demo nist --physics newton_steel --visualizer none --num_envs 4096
 
@@ -20,12 +21,14 @@ Use --num_envs to run independent boards in parallel, each resetting on completi
 Physics remains at 100 Hz and control at 25 Hz.
 All finite colliders use Newton's SDF collision path. MJWarp is the default solver;
 Steel applies robot gravity compensation explicitly and reserves larger contact-constraint buffers.
+NeDO requires the G2 build of newton-neural and runs 20 direct updates per physics substep.
 Use --visualizer none --max_steps 1 for a headless smoke test.
 """
 
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import random
 from typing import NamedTuple
 
@@ -583,7 +586,10 @@ def main() -> None:
     parser.add_argument("--num_envs", type=int, default=1, help="Independent boards simulated in parallel.")
     parser.add_argument("--max_steps", type=int, default=-1, help="Stop after this many steps; negative runs forever.")
     parser.add_argument(
-        "--physics", default="newton_mjwarp", choices=["newton_mjwarp", "newton_steel"], help="Physics backend."
+        "--physics",
+        default="newton_mjwarp",
+        choices=["newton_mjwarp", "newton_steel", "newton_nedo"],
+        help="Solver.",
     )
     add_launcher_args(parser)
     parser.set_defaults(visualizer=["newton"])
@@ -595,6 +601,13 @@ def main() -> None:
     cfg = NistEnvCfg(scene=NistSceneCfg(num_envs=args.num_envs))
     if args.physics == "newton_steel":
         cfg.sim.physics.solver_cfg = SteelSolverCfg(articulation_constraint_max=512, free_body_constraint_max=4096)
+    elif args.physics == "newton_nedo":
+        from isaaclab_neural.physics import NeDOSolverCfg
+
+        native = cfg.sim.physics.solver_cfg
+        cfg.sim.physics.solver_cfg = NeDOSolverCfg(
+            **{f.name: getattr(native, f.name) for f in dataclasses.fields(native) if f.name != "class_type"}
+        )
     cfg.sim.visualizer_cfgs = VisualizerCfg(backend=NewtonGLBackendCfg(initial_renderer="rtx"))
     print("Assets:", ", ".join(part.name for part in cfg.assemblies), flush=True)
     # Physics is selected above; preserve the demo's tuned solver and collision settings.

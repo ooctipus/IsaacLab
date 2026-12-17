@@ -6,11 +6,15 @@
 __all__ = [
     "MJWarpNeRDSolver",
     "MJWarpNeRDSolverCfg",
+    "NeDOSolver",
+    "NeDOSolverCfg",
     "NeRDSolver",
     "NeRDSolverCfg",
 ]
 
 from .mjwarp_nerd_solver import MJWarpNeRDSolver
 from .mjwarp_nerd_solver_cfg import MJWarpNeRDSolverCfg
+from .nedo_solver import NeDOSolver
+from .nedo_solver_cfg import NeDOSolverCfg
 from .nerd_solver import NeRDSolver
 from .nerd_solver_cfg import NeRDSolverCfg

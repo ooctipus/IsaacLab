@@ -117,3 +117,20 @@ for task in ('Isaac-Reach-Franka', 'IsaacContrib-Velocity-Flat-AnymalC', 'Isaac-
         text=True,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_nedo_deployment_settings():
+    """NeDO declarations remain importable without the optional runtime and reject invalid deployment settings."""
+    from isaaclab_neural.physics import NeDOSolverCfg
+
+    cfg = NeDOSolverCfg()
+    cfg.validate_config()
+    assert to_dict(cfg)["optimizer"] == "alphanist_g2"
+    for settings, message in (
+        ({"optimizer": "untrained"}, "optimizer"),
+        ({"neural_iterations": 0}, "neural_iterations"),
+        ({"use_mujoco_cpu": True}, "CUDA"),
+        ({"integrator": "euler"}, "implicitfast"),
+    ):
+        with pytest.raises(ValueError, match=message):
+            cfg.replace(**settings).validate_config()
