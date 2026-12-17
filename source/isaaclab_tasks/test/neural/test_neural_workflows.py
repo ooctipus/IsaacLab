@@ -127,6 +127,7 @@ def test_nedo_deployment_settings():
     cfg.validate_config()
     assert to_dict(cfg)["optimizer"] == "alphanist_g2"
     for settings, message in (
+        ({"precision": "fp16"}, "precision"),
         ({"optimizer": "untrained"}, "optimizer"),
         ({"neural_iterations": 0}, "neural_iterations"),
         ({"use_mujoco_cpu": True}, "CUDA"),

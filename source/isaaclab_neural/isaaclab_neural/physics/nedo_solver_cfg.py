@@ -23,6 +23,9 @@ class NeDOSolverCfg(MJWarpSolverCfg):
     optimizer: str = "alphanist_g2"
     """Bundled direct-update optimizer selected by Newton Neural."""
 
+    precision: str = "fp32"
+    """G2 network precision. BF16 requires Triton and retains FP32 solver state."""
+
     neural_iterations: int = 20
     """Learned optimizer iterations per physics substep, independent of the policy training budget."""
 
@@ -32,6 +35,8 @@ class NeDOSolverCfg(MJWarpSolverCfg):
         """Reject unsupported deployment settings before constructing the physics model."""
         if self.optimizer != "alphanist_g2":
             raise ValueError("Unknown NeDO optimizer. Expected alphanist_g2.")
+        if self.precision not in ("fp32", "bf16"):
+            raise ValueError("NeDO precision must be fp32 or bf16.")
         if self.neural_iterations < 1:
             raise ValueError("neural_iterations must be positive.")
         if self.use_mujoco_cpu:
