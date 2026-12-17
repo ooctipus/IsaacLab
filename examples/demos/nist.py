@@ -21,7 +21,7 @@ Use --num_envs to run independent boards in parallel, each resetting on completi
 Physics remains at 100 Hz and control at 25 Hz.
 All finite colliders use Newton's SDF collision path. MJWarp is the default solver;
 Steel applies robot gravity compensation explicitly and reserves larger contact-constraint buffers.
-NeDO requires the G2 build of newton-neural and defaults to 20 direct updates per substep.
+NeDO requires the G2 build of newton-neural and runs 20 direct updates per physics substep.
 Use --visualizer none --max_steps 1 for a headless smoke test.
 """
 
@@ -592,8 +592,6 @@ def main() -> None:
         help="Solver.",
     )
     parser.add_argument("--nedo_precision", choices=("fp32", "bf16"), help="G2 network precision (default: fp32).")
-    parser.add_argument("--nedo_iterations", type=int, help="G2 updates per physics substep (default: 20).")
-    parser.add_argument("--num_substeps", type=int, help="Physics substeps per 10 ms tick (default: 8).")
     add_launcher_args(parser)
     parser.set_defaults(visualizer=["newton"])
     args = parser.parse_args()
@@ -601,13 +599,9 @@ def main() -> None:
         parser.error("num_envs must be positive.")
     if args.max_steps == 0 or args.max_steps < -1:
         parser.error("max_steps must be positive or -1.")
+    if args.nedo_precision is not None and args.physics != "newton_nedo":
+        parser.error("--nedo_precision requires --physics newton_nedo.")
     cfg = NistEnvCfg(scene=NistSceneCfg(num_envs=args.num_envs))
-    if args.num_substeps is not None:
-        if args.num_substeps < 1:
-            parser.error("num_substeps must be positive.")
-        cfg.sim.physics.num_substeps = args.num_substeps
-    if args.physics != "newton_nedo" and (args.nedo_precision is not None or args.nedo_iterations is not None):
-        parser.error("NeDO settings require --physics newton_nedo.")
     if args.physics == "newton_steel":
         cfg.sim.physics.solver_cfg = SteelSolverCfg(articulation_constraint_max=512, free_body_constraint_max=4096)
     elif args.physics == "newton_nedo":
@@ -619,8 +613,6 @@ def main() -> None:
         )
         if args.nedo_precision is not None:
             cfg.sim.physics.solver_cfg.precision = args.nedo_precision
-        if args.nedo_iterations is not None:
-            cfg.sim.physics.solver_cfg.neural_iterations = args.nedo_iterations
     cfg.sim.visualizer_cfgs = VisualizerCfg(backend=NewtonGLBackendCfg(initial_renderer="rtx"))
     print("Assets:", ", ".join(part.name for part in cfg.assemblies), flush=True)
     # Physics is selected above; preserve the demo's tuned solver and collision settings.
