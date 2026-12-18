@@ -37,6 +37,7 @@ run() { # name dir gpu seed
   local rc=$?
   local it=$(grep -oE 'Learning iteration [0-9]+' "$o" | tail -1 | grep -oE '[0-9]+')
   echo "$1 rc=$rc last_iter=$it badqacc=$(grep -ci 'badqacc\|bad qacc\|acceleration' "$o") $(grep -m1 -oE 'ValueError: .{0,120}' "$o") $(grep -E '^ *reward ' "$o" | tr -s ' ')" | tee -a "$OUT/results.txt"
+  [ $rc -ne 0 ] && { echo "--- tail $1"; grep -vE '^\s*$' "$o" | tail -40; }
 }
 jobs=("A1 $A 42" "A2 $A 1" "A3 $A 2" "B1 $B 42" "B2 $B 1" "B3 $B 2" "C1 $C 42" "C2 $C 1")
 if [ -n "$ONLY" ]; then d=$A; [ "$ONLY" = B ] && d=$B; [ "$ONLY" = C ] && d=$C; jobs=("$ONLY$SEED_ONLY $d $SEED_ONLY"); fi
