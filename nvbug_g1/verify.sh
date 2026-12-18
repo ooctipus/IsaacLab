@@ -13,6 +13,7 @@ run() { # name gpu seed
   local rc=$?
   local it=$(grep -oE 'Learning iteration [0-9]+' "$o" | tail -1 | grep -oE '[0-9]+')
   echo "$1 seed=$3 rc=$rc last_iter=$it qacc_warn=$(grep -ci 'qacc' "$o") $(grep -m1 -oE 'ValueError: .{0,80}' "$o") $(grep -E '^ *reward ' "$o" | tail -1 | tr -s ' ')" | tee -a "$OUT/results.txt"
+  echo "--- $1 final iteration"; grep -nE "(error_vel|terrain_levels|Episode_Termination|[Rr]eward|episode length|action std|[Ii]teration)" "$o" | tail -25 | cut -d: -f2- | sed 's/^ *//' 
   [ $rc -ne 0 ] && { echo "--- tail $1"; grep -i qacc "$o" | sort | uniq -c | head -5; grep -vE '^\s*$' "$o" | tail -15; }
 }
 seeds=(42 1 2 3 4 5 6 7)
